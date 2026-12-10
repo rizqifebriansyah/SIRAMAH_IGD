@@ -405,20 +405,7 @@
             }, idleLimit);
         }
 
-        function checkSession() {
-
-            $.ajax({
-                url: "{{ route('check.session') }}",
-                type: "GET",
-                cache: false,
-
-                error: function(xhr) {
-                    if (xhr.status === 401 || xhr.status === 419) {
-                        window.location.href = "{{ route('login.page') }}";
-                    }
-                }
-            });
-        }
+    
 
         $(document).on(
             'mousemove keydown mousedown click scroll touchstart',

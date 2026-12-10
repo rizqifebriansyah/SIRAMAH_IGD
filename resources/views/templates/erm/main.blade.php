@@ -29,7 +29,6 @@
         </ul>
     </nav>
     <!-- /.navbar -->
-
     <!-- Main Sidebar Container -->
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <!-- Brand Logo -->
@@ -179,10 +178,7 @@
         </div>
         <!-- /.sidebar -->
     </aside>
-
     @yield('container')
-
-
     <!-- Control Sidebar -->
     <aside class="control-sidebar control-sidebar-light">
         <!-- Control sidebar content goes here -->
