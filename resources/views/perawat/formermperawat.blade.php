@@ -16,25 +16,25 @@
     </div>
 </div>
 
- <div class="row">
-        <div class="col-md-12">
-            <div class="card-header">
-                <a class=" btn btn-info btn-sm" id="hasillabo">
-                    <i class="bi bi-journal-text"></i>
-                    Hasil laboratorium
-                </a>
-                <a class=" btn btn-info btn-sm " id="hasilradio">
-                    <i class="bi bi-journal-text "></i>
-                    Hasil Radiologi
-                </a>
-                <a class=" btn btn-info btn-sm hasilcppt " id="hasilpa" href="#">
-                    <i class="bi bi-journal-text"></i>
-                    Hasil Lab PA
-                </a>
-            </div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card-header">
+            <a class=" btn btn-info btn-sm" id="hasillabo">
+                <i class="bi bi-journal-text"></i>
+                Hasil laboratorium
+            </a>
+            <a class=" btn btn-info btn-sm " id="hasilradio">
+                <i class="bi bi-journal-text "></i>
+                Hasil Radiologi
+            </a>
+            <a class=" btn btn-info btn-sm hasilcppt " id="hasilpa" href="#">
+                <i class="bi bi-journal-text"></i>
+                Hasil Lab PA
+            </a>
         </div>
-
     </div>
+
+</div>
 <div class="card-body hasil">
     <!-- hasillab -->
     <div id="hasillab" class="modal">
@@ -7801,6 +7801,19 @@
                 </div>
             </div>
         </div>
+        @if(
+        $nama != $assesdok[0]->nama_perawat &&
+        $nama != $assesdok[0]->nama_perawat1
+        )
+        <div type="button" class="btn btn-success handoverperawat" style="margin-top: 20px;">
+            HAND OVER
+        </div>
+        <div class="">
+            <label for=""> Waktu Hand Over</label>
+            <input class="form-control" type="datetime-local" value="" name="tgl_ho" id="tgl_ho">
+        </div>
+
+        @else
 
         <div type="button" class="btn float-right btn-success updateassesperawat" style="margin-top: 20px;">
             Edit
@@ -7813,6 +7826,7 @@
         </div>
         @endif
 
+        @endif
 
 
     </div>
@@ -8887,6 +8901,413 @@
         })
         return false;
     });
+
+    $(".handoverperawat").click(function() {
+        var gambar = document.getElementById("myCanvas1");
+
+        var ctx1 = gambar.getContext("2d");
+        var img1 = document.getElementById("gambarnya1");
+        ctx1.drawImage(img1, 10, 10);
+        var dataUrl1 = gambar.toDataURL();
+        $('#gambarcoret').val(dataUrl1)
+        gambar1 = $('#gambarcoret').val()
+        // var data = $('.formerm').serializeArray();
+        var tindakan = $('.formtindakanperawat').serializeArray();
+
+        var sumberdata = $('#sumberdata:checked').val()
+        var sumberdata1 = $('#sumberdata1:checked').val()
+        var tgl_input = $('#tgl_input').val()
+        var tgl_plg = $('#tgl_plg').val()
+
+
+        var asalmasuk = $('#asalmasuk:checked').val()
+        var caramasuk = $('#caramasuk:checked').val()
+        var subyek = $('#anamnesis').val()
+        var tekanandarah = $('#tekanandarah').val()
+        var frekuensinadi = $('#frekuensinadi').val()
+        var frekuensinafas = $('#frekuensinafas').val()
+        var suhutubuh = $('#suhutubuh').val()
+        var beratbadan = $('#beratbadan').val()
+        var tinggibadan = $('#tinggibadan').val()
+
+        var usia = $('#usia').val()
+        var keadaanumum = $('#keadaanumum:checked').val()
+        var kesadaran = $('#kesadaran:checked').val()
+        var gcs = $('#gcs').val()
+        var spo2 = $('#SPO2').val()
+        var pupil = $('#pupil:checked').val()
+        var pupil1 = $('#pupil1:checked').val()
+        var pupil2 = $('#pupil2:checked').val()
+        var pupil3 = $('#pupil3:checked').val()
+        var pupil4 = $('#pupil4:checked').val()
+        var pupil5 = $('#pupil5:checked').val()
+        var intra = $('#intra:checked').val()
+        var intra1 = $('#intra1:checked').val()
+        var intra2 = $('#intra2:checked').val()
+        var intra3 = $('#intra3:checked').val()
+        var intra4 = $('#intra4:checked').val()
+        var intra5 = $('#intra5:checked').val()
+        var intra6 = $('#intra6:checked').val()
+        var neuro = $('#neuro:checked').val()
+        var neuro1 = $('#neuro1:checked').val()
+        var neuro2 = $('#neuro2:checked').val()
+        var neuro3 = $('#neuro3:checked').val()
+        var muskolo = $('#muskolo:checked').val()
+        var muskolo1 = $('#muskolo1:checked').val()
+        var muskolo2 = $('#muskolo2:checked').val()
+        var muskolo3 = $('#muskolo3:checked').val()
+        var muskolo4 = $('#muskolo4:checked').val()
+        var intergumen = $('#integumen:checked').val()
+        var intergumen1 = $('#integumen1:checked').val()
+        var intergumen2 = $('#integumen2:checked').val()
+        var intergumen3 = $('#integumen3:checked').val()
+        var intergumen4 = $('#integumen4:checked').val()
+        var intergumen5 = $('#integumen5:checked').val()
+        var turgor = $('#turgor:checked').val()
+        var turgor1 = $('#turgor1:checked').val()
+        var turgor2 = $('#turgor2:checked').val()
+
+        var edema = $('#edema:checked').val()
+        var edema1 = $('#edema1:checked').val()
+        var edema2 = $('#edema2:checked').val()
+        var edema3 = $('#edema3:checked').val()
+        var edema4 = $('#edema4:checked').val()
+
+        var mukosa = $('#mukosa:checked').val()
+        var mukosa1 = $('#mukosa1:checked').val()
+        var mukosa2 = $('#mukosa2:checked').val()
+        var pendarahan = $('#pendarahan:checked').val()
+        var jumlahdarah = $('#jumlahdarah').val()
+        var introksikasi = $('#intoksikasi:checked').val()
+        var introksikasi1 = $('#intoksikasi1:checked').val()
+        var introksikasi2 = $('#intoksikasi2:checked').val()
+        var introksikasi3 = $('#intoksikasi3:checked').val()
+        var introksikasi4 = $('#intoksikasi4:checked').val()
+        var introksikasi5 = $('#intoksikasi5:checked').val()
+        var BABF = $('#BABF').val()
+        var BABK = $('#BABK').val()
+        var BABKW = $('#BABKW').val()
+        var BAKF = $('#BAKF').val()
+        var BAKK = $('#BAKK').val()
+        var BAKKW = $('#BAKKW').val()
+        var kecemasan = $('#kecemasan:checked').val()
+        var koping = $('#koping:checked').val()
+        var pekerjaan = $('#pekerjaan').val()
+        var agama = $('#agama').val()
+        var nyeri = $('#nyeri:checked').val()
+        var lamanyeri = $('#lamanyeri:checked').val()
+        var rasanyeri = $('#rasanyeri:checked').val()
+        var rasanyeri1 = $('#rasanyeri1:checked').val()
+        var rasanyeri2 = $('#rasanyeri2:checked').val()
+        var rasanyeri3 = $('#rasanyeri3:checked').val()
+        var rasanyeri4 = $('#rasanyeri4:checked').val()
+        var rasanyeri5 = $('#rasanyeri5:checked').val()
+        var rasanyeri6 = $('#rasanyeri6:checked').val()
+        var rasanyeri7 = $('#rasanyeri7:checked').val()
+        var rasanyeri8 = $('#rasanyeri8:checked').val()
+        var rasanyeri9 = $('#rasanyeri9:checked').val()
+        var seringnyeri = $('#seringnyeri:checked').val()
+        var serringnyeri = $('#serringnyeri:checked').val()
+        var berkurangnyeri = $('#berkurangnyeri:checked').val()
+        var scalenyeri = $('#scalenyeri:checked').val()
+        var scalenyeri1 = $('#scalenyeri1:checked').val()
+        // skrining jatuh 
+        var jatuhdewasa = $('#jatuh_dewasa:checked').val()
+        var rjvalue = $('#rjvalue').val()
+        var dsvalue = $('#dsvalue').val()
+        var abvalue = $('#abvalue').val()
+        var tivalue = $('#tivalue').val()
+        var gbvalue = $('#gbvalue').val()
+        var smvalue = $('#smvalue').val()
+        var totalrisiko = $('#totalrisiko').val()
+        var jatuhanak = $('#jatuh_anak:checked').val()
+
+        var uvalue = $('#uvalue').val()
+        var jkvalue = $('#jkvalue').val()
+        var dvalue = $('#dvalue').val()
+        var gkvalue = $('#gkvalue').val()
+        var rvalue = $('#rvalue').val()
+        var ovalue = $('#ovalue').val()
+        var totalrisiko1 = $('#totalrisiko1').val()
+        // skrining nutrisi
+        var nutrisidws = $('#nutrisi_dws:checked').val()
+        var pnvalue = $('#pnvalue').val()
+        var pbbvalue = $('#pbbvalue').val()
+        var nmvalue = $('#nmvalue').val()
+        var totalnutrisi = $('#totalnutrisi').val()
+        var nutrisiank = $('#nutrisi_ank:checked').val()
+
+        var kuvalue = $('#kuvalue').val()
+        var tbbvalue = $('#tbbvalue').val()
+        var ssvalue = $('#ssvalue').val()
+        var totalnutrisi1 = $('#totalnutrisi1').val()
+        var diagnosakeperawatan = $('#diagnosakeperawatan').val()
+        var diagnosakeperawatan1 = $('#diagnosakeperawatan1:checked').val()
+        var diagnosakeperawatan2 = $('#diagnosakeperawatan2:checked').val()
+        var diagnosakeperawatan3 = $('#diagnosakeperawatan3:checked').val()
+        var diagnosakeperawatan4 = $('#diagnosakeperawatan4:checked').val()
+        var diagnosakeperawatan5 = $('#diagnosakeperawatan5:checked').val()
+        var diagnosakeperawatan6 = $('#diagnosakeperawatan6:checked').val()
+        var diagnosakeperawatan7 = $('#diagnosakeperawatan7:checked').val()
+        var diagnosakeperawatan8 = $('#diagnosakeperawatan8:checked').val()
+        var diagnosakeperawatan9 = $('#diagnosakeperawatan9:checked').val()
+        var diagnosakeperawatan10 = $('#diagnosakeperawatan10:checked').val()
+        var diagnosakeperawatan11 = $('#diagnosakeperawatan11:checked').val()
+        var diagnosakeperawatan12 = $('#diagnosakeperawatan12:checked').val()
+
+        var rencanaasuhan = $('#rencanaasuhan').val()
+        var rencanaasuhan1 = $('#rencanaasuhan1:checked').val()
+        var rencanaasuhan2 = $('#rencanaasuhan2:checked').val()
+        var rencanaasuhan3 = $('#rencanaasuhan3:checked').val()
+        var rencanaasuhan4 = $('#rencanaasuhan4:checked').val()
+        var kolaborasi1 = $('#kolaborasi1:checked').val()
+        var kolaborasi2 = $('#kolaborasi2:checked').val()
+        var kolaborasi3 = $('#kolaborasi3:checked').val()
+        var kolaborasi4 = $('#kolaborasi4:checked').val()
+        var kolaborasi5 = $('#kolaborasi5:checked').val()
+        var kolaborasi6 = $('#kolaborasi6:checked').val()
+        var kolaborasi7 = $('#kolaborasi7:checked').val()
+        var kolaborasi8 = $('#kolaborasi8:checked').val()
+        var kolaborasi9 = $('#kolaborasi9:checked').val()
+        var kolaborasi10 = $('#kolaborasi10:checked').val()
+        var kolaborasi11 = $('#kolaborasi11:checked').val()
+        var kolaborasi12 = $('#kolaborasi12:checked').val()
+        var kolaborasi13 = $('#kolaborasi13:checked').val()
+        var kolaborasi14 = $('#kolaborasi14:checked').val()
+        var kolaborasi15 = $('#kolaborasi15:checked').val()
+
+        var norm = $('#norm').val()
+        var kj = $('#kj').val()
+        var tglmasuk = $('#tglmasuk').val()
+        var alpul = $('#alpul').val()
+        var alpul1 = $('#alpul1').val()
+        var kopul = $('#kopul').val()
+        var kopul1 = $('#kopul1').val()
+        var tgl_ho = $('#tgl_ho').val()
+
+        // var sumberdata = $("#sumberdata:checked").val();
+        Swal.fire({
+            title: "Yakin Edit Assesmen?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'Ya',
+            cancelButtonColor: '#d33',
+            cancelButtonText: "Batal"
+
+        }).then(result => {
+            //jika klik ya maka arahkan ke proses.php
+            if (result.isConfirmed) {
+                $.ajax({
+                    async: true,
+                    type: 'post',
+                    dataType: 'json',
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        // data: JSON.stringify(data),
+                        tindakan: JSON.stringify(tindakan),
+
+                        sumberdata: $('#sumberdata:checked').val(),
+                        sumberdata1: $('#sumberdata1:checked').val(),
+                        tgl_input: $('#tgl_input').val(),
+                        tgl_plg: $('#tgl_plg').val(),
+
+
+                        asalmasuk: $('#asalmasuk:checked').val(),
+                        caramasuk: $('#caramasuk:checked').val(),
+                        subyek: $('#anamnesis').val(),
+                        tekanandarah: $('#tekanandarah').val(),
+                        frekuensinadi: $('#frekuensinadi').val(),
+                        frekuensinafas: $('#frekuensinafas').val(),
+                        suhutubuh: $('#suhutubuh').val(),
+                        beratbadan: $('#beratbadan').val(),
+                        tinggibadan: $('#tinggibadan').val(),
+
+                        keadaanumum: $('#keadaanumum:checked').val(),
+                        kesadaran: $('#kesadaran:checked').val(),
+                        usia: $('#usia').val(),
+                        gcs: $('#gcs').val(),
+                        spo2: $('#SPO2').val(),
+                        pupil: $('#pupil:checked').val(),
+                        pupil1: $('#pupil1:checked').val(),
+                        pupil2: $('#pupil2:checked').val(),
+                        pupil3: $('#pupil3:checked').val(),
+                        pupil4: $('#pupil4:checked').val(),
+                        pupil5: $('#pupil5:checked').val(),
+                        intra: $('#intra:checked').val(),
+                        intra1: $('#intra1:checked').val(),
+                        intra2: $('#intra2:checked').val(),
+                        intra3: $('#intra3:checked').val(),
+                        intra4: $('#intra4:checked').val(),
+                        intra5: $('#intra5:checked').val(),
+                        intra6: $('#intra6:checked').val(),
+                        neuro: $('#neuro:checked').val(),
+                        neuro1: $('#neuro1:checked').val(),
+                        neuro2: $('#neuro2:checked').val(),
+                        neuro3: $('#neuro3:checked').val(),
+                        muskolo: $('#muskolo:checked').val(),
+                        muskolo1: $('#muskolo1:checked').val(),
+                        muskolo2: $('#muskolo2:checked').val(),
+                        muskolo3: $('#muskolo3:checked').val(),
+                        muskolo4: $('#muskolo4:checked').val(),
+                        intergumen: $('#integumen:checked').val(),
+                        intergumen1: $('#integumen1:checked').val(),
+                        intergumen2: $('#integumen2:checked').val(),
+                        intergumen3: $('#integumen3:checked').val(),
+                        intergumen4: $('#integumen4:checked').val(),
+                        intergumen5: $('#integumen5:checked').val(),
+                        turgor: $('#turgor:checked').val(),
+                        turgor1: $('#turgor1:checked').val(),
+                        turgor2: $('#turgor2:checked').val(),
+
+                        edema: $('#edema:checked').val(),
+                        edema1: $('#edema1:checked').val(),
+                        edema2: $('#edema2:checked').val(),
+                        edema3: $('#edema3:checked').val(),
+                        edema4: $('#edema4:checked').val(),
+
+                        mukosa: $('#mukosa:checked').val(),
+                        mukosa1: $('#mukosa1:checked').val(),
+                        mukosa2: $('#mukosa2:checked').val(),
+                        pendarahan: $('#pendarahan:checked').val(),
+                        jumlahdarah: $('#jumlahdarah').val(),
+                        introksikasi: $('#intoksikasi:checked').val(),
+                        introksikasi1: $('#intoksikasi1:checked').val(),
+                        introksikasi2: $('#intoksikasi2:checked').val(),
+                        introksikasi3: $('#intoksikasi3:checked').val(),
+                        introksikasi4: $('#intoksikasi4:checked').val(),
+                        introksikasi5: $('#intoksikasi5:checked').val(),
+                        BABF: $('#BABF').val(),
+                        BABK: $('#BABK').val(),
+                        BABKW: $('#BABKW').val(),
+                        BAKF: $('#BAKF').val(),
+                        BAKK: $('#BAKK').val(),
+                        BAKKW: $('#BAKKW').val(),
+                        kecemasan: $('#kecemasan:checked').val(),
+                        koping: $('#koping:checked').val(),
+                        pekerjaan: $('#pekerjaan').val(),
+                        agama: $('#agama').val(),
+                        nyeri: $('#nyeri:checked').val(),
+                        gambar1: $('#gambarcoret').val(),
+                        lamanyeri: $('#lamanyeri:checked').val(),
+                        rasanyeri: $('#rasanyeri:checked').val(),
+                        rasanyeri1: $('#rasanyeri1:checked').val(),
+                        rasanyeri2: $('#rasanyeri2:checked').val(),
+                        rasanyeri3: $('#rasanyeri3:checked').val(),
+                        rasanyeri4: $('#rasanyeri4:checked').val(),
+                        rasanyeri5: $('#rasanyeri5:checked').val(),
+                        rasanyeri6: $('#rasanyeri6:checked').val(),
+                        rasanyeri7: $('#rasanyeri7:checked').val(),
+                        rasanyeri8: $('#rasanyeri8:checked').val(),
+                        rasanyeri9: $('#rasanyeri9:checked').val(),
+                        seringnyeri: $('#seringnyeri:checked').val(),
+                        serringnyeri: $('#serringnyeri:checked').val(),
+                        berkurangnyeri: $('#berkurangnyeri:checked').val(),
+                        scalenyeri: $('#scalenyeri:checked').val(),
+                        scalenyeri1: $('#scalenyeri1:checked').val(),
+                        jatuhdewasa: $('#jatuh_dewasa:checked').val(),
+                        rjvalue: $('#rjvalue').val(),
+                        dsvalue: $('#dsvalue').val(),
+                        abvalue: $('#abvalue').val(),
+                        tivalue: $('#tivalue').val(),
+                        gbvalue: $('#gbvalue').val(),
+                        smvalue: $('#smvalue').val(),
+                        totalrisiko: $('#totalrisiko').val(),
+                        jatuhanak: $('#jatuh_anak:checked').val(),
+                        uvalue: $('#uvalue').val(),
+                        jkvalue: $('#jkvalue').val(),
+                        dvalue: $('#dvalue').val(),
+                        gkvalue: $('#gkvalue').val(),
+                        rvalue: $('#rvalue').val(),
+                        ovalue: $('#ovalue').val(),
+                        totalrisiko1: $('#totalrisiko1').val(),
+                        nutrisidws: $('#nutrisi_dws:checked').val(),
+                        pnvalue: $('#pnvalue').val(),
+                        pbbvalue: $('#pbbvalue').val(),
+                        nmvalue: $('#nmvalue').val(),
+                        totalnutrisi: $('#totalnutrisi').val(),
+                        nutrisiank: $('#nutrisi_ank:checked').val(),
+                        kuvalue: $('#kuvalue').val(),
+                        tbbvalue: $('#tbbvalue').val(),
+                        ssvalue: $('#ssvalue').val(),
+                        totalnutrisi1: $('#totalnutrisi1').val(),
+                        diagnosakeperawatan: $('#diagnosakeperawatan').val(),
+                        diagnosakeperawatan1: $('#diagnosakeperawatan1:checked').val(),
+                        diagnosakeperawatan2: $('#diagnosakeperawatan2:checked').val(),
+                        diagnosakeperawatan3: $('#diagnosakeperawatan3:checked').val(),
+                        diagnosakeperawatan4: $('#diagnosakeperawatan4:checked').val(),
+                        diagnosakeperawatan5: $('#diagnosakeperawatan5:checked').val(),
+                        diagnosakeperawatan6: $('#diagnosakeperawatan6:checked').val(),
+                        diagnosakeperawatan7: $('#diagnosakeperawatan7:checked').val(),
+                        diagnosakeperawatan8: $('#diagnosakeperawatan8:checked').val(),
+                        diagnosakeperawatan9: $('#diagnosakeperawatan9:checked').val(),
+                        diagnosakeperawatan10: $('#diagnosakeperawatan10:checked').val(),
+                        diagnosakeperawatan11: $('#diagnosakeperawatan11:checked').val(),
+                        diagnosakeperawatan12: $('#diagnosakeperawatan12:checked').val(),
+                        rencanaasuhan: $('#rencanaasuhan').val(),
+                        rencanaasuhan1: $('#rencanaasuhan1:checked').val(),
+                        rencanaasuhan2: $('#rencanaasuhan2:checked').val(),
+                        rencanaasuhan3: $('#rencanaasuhan3:checked').val(),
+                        rencanaasuhan4: $('#rencanaasuhan4:checked').val(),
+                        kolaborasi1: $('#kolaborasi1:checked').val(),
+                        kolaborasi2: $('#kolaborasi2:checked').val(),
+                        kolaborasi3: $('#kolaborasi3:checked').val(),
+                        kolaborasi4: $('#kolaborasi4:checked').val(),
+                        kolaborasi5: $('#kolaborasi5:checked').val(),
+                        kolaborasi6: $('#kolaborasi6:checked').val(),
+                        kolaborasi7: $('#kolaborasi7:checked').val(),
+                        kolaborasi8: $('#kolaborasi8:checked').val(),
+                        kolaborasi9: $('#kolaborasi9:checked').val(),
+                        kolaborasi10: $('#kolaborasi10:checked').val(),
+                        kolaborasi11: $('#kolaborasi11:checked').val(),
+                        kolaborasi12: $('#kolaborasi12:checked').val(),
+                        kolaborasi13: $('#kolaborasi13:checked').val(),
+                        kolaborasi14: $('#kolaborasi14:checked').val(),
+                        kolaborasi15: $('#kolaborasi15:checked').val(),
+                        norm: $('#norm').val(),
+                        kj: $('#kj').val(),
+                        tglmasuk: $('#tglmasuk').val(),
+                        alpul: $('#alpul').val(),
+                        alpul1: $('#alpul1').val(),
+                        kopul: $('#kopul').val(),
+                        kopul1: $('#kopul1').val(),
+                        tgl_ho: $('#tgl_ho').val(),
+
+                    },
+                    url: '<?= route('handoverperawat') ?>',
+
+                    error: function(data) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'Sepertinya ada masalah ...',
+                            footer: ''
+                        })
+                    },
+                    success: function(data) {
+                        console.log(data)
+                        if (data.kode == 500) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: data.message,
+                                footer: ''
+                            })
+                        } else {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'OK',
+                                text: 'data berhasil disimpan',
+                                footer: ''
+                            })
+                            cpptperawat()
+                        }
+                    }
+                });
+            }
+        })
+        return false;
+    });
     $(".updateassesperawat").click(function() {
         var gambar = document.getElementById("myCanvas1");
 
@@ -9367,7 +9788,7 @@
         });
     }
 
-     //hasil lab
+    //hasil lab
     // Get the modal
     var modal = document.getElementById("hasillab");
 

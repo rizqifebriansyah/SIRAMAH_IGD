@@ -5336,7 +5336,15 @@ class DokterController extends Controller
 
         //assesmentdokter
         try {
-            $cekcpp = DB::select('SELECT status FROM erm_cppt_dokter WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+            $cekcpp = DB::select('SELECT status, status_handover, waktu_handover FROM erm_cppt_dokter WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+            $sh = $cekcpp[0]->status_handover;
+            $wh = $cekcpp[0]->waktu_handover;
+            if($wh == NULL){
+                $wh = 'NULL';
+            }else{
+            $wh = $cekcpp[0]->waktu_handover;
+
+            }
             //ada
             if ($cekcpp[0]->status == 1) {
                 $cekcpp = DB::select('UPDATE erm_cppt_dokter SET status = "3"  WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
@@ -5400,6 +5408,11 @@ class DokterController extends Controller
 
                     'kode_paramedis2' => $kp,
                     'nama_paramedis2' => $name,
+                    'status_handover' => $sh,
+                    'waktu_handover' => $wh,
+
+                    
+
                     'is_ranap' => $kondisi,
                     'status' => '1',
                     'create_at' => $now
@@ -5429,8 +5442,16 @@ class DokterController extends Controller
 
         //triase
         try {
-            $cekcpp = DB::select('SELECT status FROM ts_triase WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+            $cekcpp = DB::select('SELECT status,status_handover,waktu_handover FROM ts_triase WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
             //ada
+            $sh = $cekcpp[0]->status_handover;
+            $wh = $cekcpp[0]->waktu_handover;
+                        if($wh == NULL){
+                            $wh = 'NULL';
+                        }else{
+                        $wh = $cekcpp[0]->waktu_handover;
+
+                        }
      
             if ($cekcpp[0]->status == 1) {
                 $cekcpp = DB::select('UPDATE ts_triase SET status = "3"  WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
@@ -5604,6 +5625,10 @@ class DokterController extends Controller
                 'nama_dokter' => $name,
                 'status' => 1,
                 'tgl_masuk_triase' => $request->tgl_msk_skrining,
+                'status_handover' => $sh,
+                'waktu_handover' => $wh,
+
+
                 'create_at' => $now
 
             ]);

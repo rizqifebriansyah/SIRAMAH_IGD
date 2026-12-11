@@ -1252,6 +1252,8 @@ class PerawatController extends Controller
     public function formermperawat(Request $request)
     {
         $unit = auth()->user()->unit;
+        $name = auth()->user()->nama;
+
 
         $kj = $request->kj;
         $norm = $request->norm;
@@ -1304,6 +1306,8 @@ class PerawatController extends Controller
             [
                 'title' => 'SiRAMAH PERAWAT',
                 'unit' => $unit,
+                'name' => $name,
+
                 'trp' => $trp,
                 'trb' => $trb,
                 'cek1' => $cek1,
@@ -4151,7 +4155,8 @@ class PerawatController extends Controller
     //     echo json_encode($back);
     //     die;
     // }
-    public function updateassemenperawat(Request $request)
+    
+    public function handoverperawat(Request $request)
     {
         $a = $request->all();
 
@@ -4180,6 +4185,288 @@ class PerawatController extends Controller
         try {
             $cekcpp = DB::select('SELECT status, link_tte, no_berkas FROM erm_cppt_perawat WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
             // dd($cekcpp);
+
+
+
+
+            //ada
+            if ($cekcpp[0]->status == 1) {
+                $cekcpp = DB::select('UPDATE erm_cppt_perawat SET status = "4"  WHERE no_rm = ? AND kode_kunjungan = ?', [$norm, $kj]);
+                $assesmen = erm_cppt_perawat::create([
+                    'sumber_data' =>  $request->sumberdata,
+                    'sumber_data_1' =>  $request->sumberdata1,
+
+                    'asal_masuk' =>  $request->asalmasuk,
+                    'cara_masuk' =>  $request->caramasuk,
+                    'keluhan_utama' =>  $request->subyek,
+                    'tgl_input' => $request->tgl_input,
+                    'tgl_plg' => $request->tgl_plg,
+
+                    'tgl_kunjungan' => $request->tglmasuk,
+                    'tekanan_darah' => $request->tekanandarah,
+                    'frekuensi_nadi' => $request->frekuensinadi,
+                    'frekuensi_nafas' => $request->frekuensinafas,
+                    'suhu' => $request->suhutubuh,
+                    'berat_badan' => $request->beratbadan,
+                    'tinggi_badan' => $request->tinggibadan,
+
+                    'umur' => $request->usia,
+                    'keadaan_umum' => $request->keadaanumum,
+                    'kesadaran' => $request->kesadaran,
+                    'GCS' => $request->gcs,
+                    'SPO2' => $request->spo2,
+                    'kode_unit' => '1002',
+                    'no_rm' => $request->norm,
+                    'kode_kunjungan' => $request->kj,
+                    'kode_paramedis' => $kp,
+                    'subyektif' => $request->subyek,
+                    'pupil' =>  $request->pupil,
+                    'pupil_1' =>  $request->pupil1,
+                    'pupil_2' =>  $request->pupil2,
+                    'pupil_3' =>  $request->pupil3,
+                    'pupil_4' =>  $request->pupil4,
+                    'pupil_5' =>  $request->pupil5,
+                    'tekanan_intrakranial' =>  $request->intra,
+                    'tekanan_intrakranial_1' =>  $request->intra1,
+                    'tekanan_intrakranial_2' =>  $request->intra2,
+                    'tekanan_intrakranial_3' =>  $request->intra3,
+                    'tekanan_intrakranial_4' =>  $request->intra4,
+                    'tekanan_intrakranial_5' =>  $request->intra5,
+                    'tekanan_intrakranial_6' =>  $request->intra6,
+
+                    'neuro_sensorik' =>  $request->neuro,
+                    'neuro_sensorik_1' =>  $request->neuro1,
+                    'neuro_sensorik_2' =>  $request->neuro2,
+                    'neuro_sensorik_3' =>  $request->neuro3,
+
+                    'muskolo_skletal' =>  $request->muskolo,
+                    'muskolo_skletal_1' =>  $request->muskolo1,
+                    'muskolo_skletal_2' =>  $request->muskolo2,
+                    'muskolo_skletal_3' =>  $request->muskolo3,
+                    'muskolo_skletal_4' =>  $request->muskolo4,
+
+                    'integumen' =>  $request->intergumen,
+                    'integumen_1' =>  $request->intergumen1,
+                    'integumen_2' =>  $request->intergumen2,
+                    'integumen_3' =>  $request->intergumen3,
+                    'integumen_4' =>  $request->intergumen4,
+                    'integumen_5' =>  $request->intergumen5,
+
+                    'turgor_kulit' =>  $request->turgor,
+                    'turgor_kulit_1' =>  $request->turgor1,
+                    'turgor_kulit_2' =>  $request->turgor2,
+
+                    'edema' =>  $request->edema,
+                    'edema_1' =>  $request->edema1,
+                    'edema_2' =>  $request->edema2,
+                    'edema_3' =>  $request->edema3,
+                    'edema_4' =>  $request->edema4,
+
+                    'mukosa_mulut' =>  $request->mukosa,
+                    'mukosa_mulut_1' =>  $request->mukosa1,
+                    'mukosa_mulut_2' =>  $request->mukosa2,
+
+                    'pendarahan' =>  $request->pendarahan,
+                    'jumlah_pendarahan' =>  $request->jumlahdarah,
+                    'introksikasi' =>  $request->introksikasi,
+                    'introksikasi_1' =>  $request->introksikasi1,
+                    'introksikasi_2' =>  $request->introksikasi2,
+                    'introksikasi_3' =>  $request->introksikasi3,
+                    'introksikasi_4' =>  $request->introksikasi4,
+                    'introksikasi_5' =>  $request->introksikasi5,
+
+                    'bab_frekuensi' => $request->BABF,
+                    'bab_konsistensi' => $request->BABK,
+                    'bab_warna' => $request->BABKW,
+                    'bak_frekuensi' => $request->BAKF,
+                    'bak_konsistensi' => $request->BAKK,
+                    'bak_warna' => $request->BAKKW,
+                    'kecemasan' => $request->kecemasan,
+                    'koping_mekanisme' => $request->koping,
+                    'pekerjaan' => $request->pekerjaan,
+                    'agama' => $request->agama,
+                    'keluhan_nyeri' => $request->nyeri,
+                    'lamanya_nyeri' => $request->lamanyeri,
+                    'rasa_nyeri' => $request->rasanyeri,
+                    'rasa_nyeri_1' => $request->rasanyeri1,
+                    'rasa_nyeri_2' => $request->rasanyeri2,
+                    'rasa_nyeri_3' => $request->rasanyeri3,
+                    'rasa_nyeri_4' => $request->rasanyeri4,
+                    'rasa_nyeri_5' => $request->rasanyeri5,
+                    'rasa_nyeri_6' => $request->rasanyeri6,
+                    'rasa_nyeri_7' => $request->rasanyeri7,
+                    'rasa_nyeri_8' => $request->rasanyeri8,
+                    'rasa_nyeri_9' => $request->rasanyeri9,
+
+                    'sering_nyeri' => $request->seringnyeri,
+                    'serring_nyeri' => $request->serringnyeri,
+                    'berkurang_nyeri' => $request->berkurangnyeri,
+                    'penandaan_gambar' => $request->gambar1,
+                    'scale_nyeri' => $request->scalenyeri,
+                    'scale_nyeri1' => $request->scalenyeri1,
+                    'penilaian_resiko_dewasa' => $request->jatuhdewasa,
+                    'riwayat_jatuh' => $request->rjvalue,
+                    'diagnosis_sekunder' => $request->dsvalue,
+                    'alat_bantu' => $request->abvalue,
+                    'terpasang_infuse' => $request->tivalue,
+                    'gaya_berjalan' => $request->gbvalue,
+                    'status_mental' => $request->smvalue,
+                    'total_resiko_dewasa' => $request->totalrisiko,
+                    'penilaian_resiko_anak' => $request->jatuhanak,
+                    'umur_resiko' => $request->uvalue,
+                    'jk_resiko' => $request->jkvalue,
+                    'diagnosa_resiko' => $request->dvalue,
+                    'kognitif_resiko' => $request->gkvalue,
+                    'respon_resiko' => $request->rvalue,
+                    'obat_resiko' => $request->ovalue,
+                    'total_resiko_anak' => $request->totalrisiko1,
+                    'skrining_nutrisi_dws' => $request->nutrisidws,
+                    'penurunan_bb' => $request->pnvalue,
+                    'asupan' => $request->nmvalue,
+                    'total_nutrisi_dws' => $request->totalnutrisi,
+                    'skrining_nutrisi_anak' => $request->nutrisiank,
+                    'tampak_kurus' => $request->kuvalue,
+                    'bb_sebulan' => $request->tbbvalue,
+                    'kondisi' => $request->ssvalue,
+                    'total_nutrisi_ank' => $request->totalnutrisi1,
+                    'diagnosa_perawat' => $request->diagnosakeperawatan,
+                    'diagnosa_perawat1' => $request->diagnosakeperawatan1,
+                    'diagnosa_perawat2' => $request->diagnosakeperawatan2,
+                    'diagnosa_perawat3' => $request->diagnosakeperawatan3,
+                    'diagnosa_perawat4' => $request->diagnosakeperawatan4,
+                    'diagnosa_perawat5' => $request->diagnosakeperawatan5,
+                    'diagnosa_perawat6' => $request->diagnosakeperawatan6,
+                    'diagnosa_perawat7' => $request->diagnosakeperawatan7,
+                    'diagnosa_perawat8' => $request->diagnosakeperawatan8,
+                    'diagnosa_perawat9' => $request->diagnosakeperawatan9,
+                    'diagnosa_perawat10' => $request->diagnosakeperawatan10,
+                    'diagnosa_perawat11' => $request->diagnosakeperawatan11,
+                    'diagnosa_perawat12' => $request->diagnosakeperawatan12,
+                    'rencana_asuhan' => $request->rencanaasuhan,
+                    'rencana_asuhan1' => $request->rencanaasuhan1,
+                    'rencana_asuhan2' => $request->rencanaasuhan2,
+                    'rencana_asuhan3' => $request->rencanaasuhan3,
+                    'rencana_asuhan4' => $request->rencanaasuhan4,
+                    'kolaborasi_1' => $request->kolaborasi1,
+                    'kolaborasi_2' => $request->kolaborasi2,
+                    'kolaborasi_3' => $request->kolaborasi3,
+                    'kolaborasi_4' => $request->kolaborasi4,
+                    'kolaborasi_5' => $request->kolaborasi5,
+                    'kolaborasi_6' => $request->kolaborasi6,
+                    'kolaborasi_7' => $request->kolaborasi7,
+                    'kolaborasi_8' => $request->kolaborasi8,
+                    'kolaborasi_9' => $request->kolaborasi9,
+                    'kolaborasi_10' => $request->kolaborasi10,
+                    'kolaborasi_11' => $request->kolaborasi11,
+                    'kolaborasi_12' => $request->kolaborasi12,
+                    'kolaborasi_13' => $request->kolaborasi13,
+                    'kolaborasi_14' => $request->kolaborasi14,
+                    'kolaborasi_15' => $request->kolaborasi15,
+                    'status' => '1',
+                     'status_handover' => '1',
+                    'waktu_handover' => $request->tgl_ho,
+                    'nama_perawat1' => $name
+                ]);
+
+
+
+
+
+                // dd($assesmen);
+            }
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                'message' => $e->getMessage()
+            ];
+            echo json_encode($back);
+            die;
+        }
+
+        try {
+            $rekon = json_decode($_POST['tindakan'], true);
+            if ($rekon == null) {
+            } else {
+                foreach ($rekon as $nama) {
+                    $index = $nama['name'];
+                    $value = $nama['value'];
+                    $dataSet[$index] = $value;
+                    if ($index == 'tindakankeperawatan') {
+                        $arrayindex[] = $dataSet;
+                    }
+                }
+                // $id_detail = $this->createLayanandetail();
+                foreach ($arrayindex as $arr) {
+                    $savedetail = [
+                        // 'kode_detail_obat' => $id_detail,
+                        'no_rm' => $norm,
+                        'kode_kunjungan' => $kj,
+                        'kode_unit' => '1002',
+                        'tindakan_keperawatan' => $arr['tindakankeperawatan'],
+                        'waktu_tindakan' => $arr['waktu'],
+                        'tgl_input' => $now,
+                        'user' => $name,
+
+                        'status' => 1
+
+                    ];
+                    $tindakanperawat = erm_tindakan_keperawatan::create($savedetail);
+                }
+            }
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                'message' => $e->getMessage()
+            ];
+            echo json_encode($back);
+            die;
+        }
+
+
+        $back = [
+            'kode' => 200,
+            'message' => 'Berhasil'
+        ];
+        echo json_encode($back);
+        die;
+    }
+    public function updateassemenperawat(Request $request)
+    {
+        $a = $request->all();
+
+        $tekanandarah = $request->tekanandarah;
+        $frekuensinadi = $request->frekuensinadi;
+        $frekuensinafas = $request->frekuensinafas;
+        $suhu = $request->suhutubuh;
+        $beratbadan = $request->beratbadan;
+        $umur = $request->usia;
+        $subyektif = $request->subject;
+        $obyektif = $request->objek;
+        $assesment = $request->assesmen;
+        $planning = $request->rencanaasuhan;
+
+        $kj = $request->kj;
+        $norm = $request->norm;
+        $kesadaran = $request->kesadaran;
+        $keadaanumum = $request->keadaanumum;
+
+        $now = Carbon::now()->format('Y-m-d');
+
+        $user = auth()->user()->id_simrs;
+        $name = auth()->user()->nama;
+
+        $kp = auth()->user()->kode_paramedis;
+        try {
+            $cekcpp = DB::select('SELECT status, link_tte, no_berkas, status_handover, waktu_handover FROM erm_cppt_perawat WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+            // dd($cekcpp);
+             $sh = $cekcpp[0]->status_handover;
+            $wh = $cekcpp[0]->waktu_handover;
+            if($wh == NULL){
+                $wh = 'NULL';
+            }else{
+            $wh = $cekcpp[0]->waktu_handover;
+
+            }
 
 
 
@@ -4358,6 +4645,8 @@ class PerawatController extends Controller
                     'kolaborasi_14' => $request->kolaborasi14,
                     'kolaborasi_15' => $request->kolaborasi15,
                     'status' => '1',
+                    'status_handover' => $sh,
+                    'waktu_handover' => $wh,
                     'nama_perawat1' => $name
                 ]);
 

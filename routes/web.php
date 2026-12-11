@@ -193,6 +193,9 @@ Route::group(['middleware' => ['hak_akses:5', 'auth']], function () {
     Route::post('simpanassesdokbay', [DokterController::class, 'simpanassesdokbay'])->name('simpanassesdokbay');
 
     Route::post('updateassemen', [DokterController::class, 'updateassemen'])->name('updateassemen');
+    Route::post('handoverdokter', [DokterController::class, 'handoverdokter'])->name('handoverdokter');
+
+    
     Route::post('updateassesdokbid', [DokterController::class, 'updateassesdokbid'])->name('updateassesdokbid');
     Route::post('updateassesdokbidbay', [DokterController::class, 'updateassesdokbidbay'])->name('updateassesdokbidbay');
     Route::post('updateassesbunuhdiri', [DokterController::class, 'updateassesbunuhdiri'])->name('updateassesbunuhdiri');
@@ -335,6 +338,7 @@ Route::group(['middleware' => ['hak_akses:4', 'auth']], function () {
     Route::post('updateassemenperawat', [PerawatController::class, 'updateassemenperawat'])->name('updateassemenperawat');
     Route::post('updateassesbidan', [PerawatController::class, 'updateassesbidan'])->name('updateassesbidan');
     Route::post('updateassesbidanbayi', [PerawatController::class, 'updateassesbidanbayi'])->name('updateassesbidanbayi');
+    Route::post('handoverperawat', [PerawatController::class, 'handoverperawat'])->name('handoverperawat');
 
 
     Route::post('validasiassesbidan', [PerawatController::class, 'validasiassesbidan'])->name('validasiassesbidan');
