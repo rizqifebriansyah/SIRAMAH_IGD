@@ -10,6 +10,8 @@ use App\Models\ts_antrian_igd;
 use App\Models\mt_kode_igd_header;
 use App\Models\ts_layanan_detail_igd;
 use App\Models\ts_layanan_header_igd;
+use App\Models\tx_rujukan_intern;
+
 use App\Models\ts_layanan_detail;
 use App\Models\ts_layanan_header;
 use App\Models\erm_tindakan_kedokteran;
@@ -1150,6 +1152,8 @@ class DokterController extends Controller
     {
         $kj = $request->kj;
         $norm = $request->norm;
+        $a = $request->all();
+
         $kp = $request->kp;
         $kelas = $request->kelas;
 
@@ -1231,7 +1235,20 @@ class DokterController extends Controller
         FROM mt_paramedis a
         WHERE a.spesialis LIKE "%spesialis%"
         AND a.act = 1');
-        $riwayattindakandpjp = DB::select('SELECT a.id, fc_NAMA_PARAMEDIS1(a.kode_paramedis) AS nama_dpjp,a.kode_paramedis,a.status_raber,a.tindakan_kedokteran FROM erm_tindakan_kedokteran a WHERE kode_kunjungan = ? and status = 1', [$kj]);
+        $riwayattindakandpjp = DB::select('SELECT
+            a.id,
+            fc_NAMA_PARAMEDIS1(a.kode_paramedis) AS nama_dpjp,
+            a.kode_paramedis,
+            a.status_raber,
+            a.tindakan_kedokteran
+        FROM erm_tindakan_kedokteran a
+        INNER JOIN ts_kunjungan b
+            ON a.kode_kunjungan = b.kode_kunjungan
+        WHERE b.no_rm = ?
+        AND b.status_kunjungan = 1
+        AND a.status = 1
+        ORDER BY a.id DESC;', [$norm]);
+        // dd($riwayattindakandpjp);
         $kunjungan = DB::select('SELECT a.`tgl_masuk`FROM ts_kunjungan a WHERE a.kode_kunjungan = ?', [$kj]);
         $tgl_msk_skrining = Carbon::parse($kunjungan[0]->tgl_masuk)->subMinutes(10);
         return view(
@@ -1368,7 +1385,20 @@ class DokterController extends Controller
         FROM mt_paramedis a
         WHERE a.spesialis LIKE "%spesialis%"
         AND a.act = 1');
-        $riwayattindakandpjp = DB::select('SELECT a.id, fc_NAMA_PARAMEDIS1(a.kode_paramedis) AS nama_dpjp,a.kode_paramedis,a.status_raber,a.tindakan_kedokteran FROM erm_tindakan_kedokteran a WHERE kode_kunjungan = ? and status = 1', [$kj]);
+        // $riwayattindakandpjp = DB::select('SELECT a.id, fc_NAMA_PARAMEDIS1(a.kode_paramedis) AS nama_dpjp,a.kode_paramedis,a.status_raber,a.tindakan_kedokteran FROM erm_tindakan_kedokteran a WHERE kode_kunjungan = ? and status = 1', [$kj]);
+          $riwayattindakandpjp = DB::select('SELECT
+            a.id,
+            fc_NAMA_PARAMEDIS1(a.kode_paramedis) AS nama_dpjp,
+            a.kode_paramedis,
+            a.status_raber,
+            a.tindakan_kedokteran
+        FROM erm_tindakan_kedokteran a
+        INNER JOIN ts_kunjungan b
+            ON a.kode_kunjungan = b.kode_kunjungan
+        WHERE b.no_rm = ?
+        AND b.status_kunjungan = 1
+        AND a.status = 1
+        ORDER BY a.id DESC;', [$norm]);
         $kunjungan = DB::select('SELECT a.`tgl_masuk`FROM ts_kunjungan a WHERE a.kode_kunjungan = ?', [$kj]);
         
         $tgl_msk_skrining = Carbon::parse($kunjungan[0]->tgl_masuk)->subMinutes(10);
@@ -5136,7 +5166,118 @@ class DokterController extends Controller
         echo json_encode($back);
         die;
     }
+    public function srid(Request $request)
+    {
+        $norm = $request->norm;
+        $kj = $request->kj;
 
+        $data = DB::select('SELECT 
+        fc_NAMA_PARAMEDIS1(kode_paramedis) as nama_dokter FROM erm_cppt_dokter
+        WHERE no_rm = ? AND kode_kunjungan = ?', [$norm, $kj]);
+        $kelas = DB::select('SELECT kelas FROM ts_kunjungan WHERE no_rm = ? AND kode_kunjungan = ?', [$norm, $kj]);
+        $spri = DB::select('SELECT a.no_rm, a.kode_kunjungan,
+        fc_NAMA_PARAMEDIS(a.no_rm) AS nama_dokter,
+        b.nama_px,
+        b.alamat,
+        fc_umur(a.no_rm) AS umur,
+        c.diag_00
+        FROM ts_kunjungan a
+        INNER JOIN mt_pasien b ON b.no_rm = a.no_rm
+        INNER JOIN di_pasien_diagnosa_frunit c ON c.kode_kunjungan = a.kode_kunjungan
+        WHERE a.no_rm = ? AND a.kode_kunjungan = ?', [$norm, $kj]);
+        $poli = DB::select('SELECT * FROM mt_unit WHERE  kode_unit LIKE "%20%" AND kode_unit <> "3020"');
+        $dpjp = DB::select('SELECT
+            a.kode_paramedis,
+            a.nama_paramedis
+        FROM mt_paramedis a
+        WHERE (
+            a.spesialis LIKE "%UMUM%"
+            OR a.spesialis LIKE "%SPESIALIS%"
+        )
+        AND a.act = 1');
+
+        return view(
+            'dokter.sri',
+            [
+                'data' => $data,
+                'poli' => $poli,
+                'spri' => $spri,
+                'dpjp' => $dpjp,
+
+                'kelas' => $kelas
+
+            ]
+        );
+    }
+    public function simpansrid(Request $request)
+    {
+        $diag = $request->diagnosa;
+        $kj = $request->kj;
+        $norm = $request->norm;
+        $ruangasal = $request->ruangasal;
+        $kodeunit = $request->ruang;
+
+
+    
+
+
+        $now = Carbon::now();
+        $user = auth()->user()->id_simrs;
+        $kp = auth()->user()->kode_paramedis;
+        $namadokter = auth()->user()->nama;
+
+
+     
+
+
+        $poli = DB::select('SELECT prefix_unit, nama_unit FROM mt_unit WHERE  kode_unit = ?',[$kodeunit]);
+        $prefix = $poli[0]->prefix_unit;
+        $ruang = $poli[0]->nama_unit;
+
+        $q = DB::select('SELECT id,kode_rujukan,RIGHT(kode_rujukan,4) AS kd_max  FROM tx_rujukan_intern
+             WHERE DATE(tgl_rujukan) = CURDATE()
+             ORDER BY id DESC
+             LIMIT 1');
+        $kd = "";
+        if (count($q) > 0) {
+            foreach ($q as $k) {
+                $tmp = ((int) $k->kd_max) + 1;
+                $kd = sprintf("%04s", $tmp);
+            }
+        } else {
+            $kd = "0001";
+        }
+        date_default_timezone_set('Asia/Jakarta');
+        $kode = 'RI' . date('ymd') . '/' . $ruangasal . '/'. $prefix.'/'  . date('y') . $kd;
+
+        $spri = tx_rujukan_intern::create([
+            'tgl_rujukan' => $now,
+            'kode_rujukan' => $kode,
+            'kode_unit_asal' => $request->ruangasal,
+            'kode_unit_tujuan' => $prefix,
+
+            'no_rm' => $norm,
+            'kode_kunjungan' => $kj,
+            // 'ruangan' =>$ruang,
+
+            'status_rujukan' => 0,
+            'diagnosa' => $diag,
+            'penyebab' => $request->kecelakaan,
+            'dokter' => $request->dpjp
+
+        ]);
+        // dd($spri);
+
+
+
+
+        $back = [
+            'kode' => 200,
+            'message' => 'Berhasil'
+        ];
+        echo json_encode($back);
+        die;
+    }
     public function updateassemen(Request $request)
     {
 
@@ -6054,55 +6195,55 @@ class DokterController extends Controller
 
 
         // rekonobat
-        // try {
+        try {
 
-        //    $rekobat = json_decode($_POST['rekobat'], true);
+           $rekobat = json_decode($_POST['rekobat'], true);
 
-        //     $obatrekon = [];
-        //     $dataSet = [];
+            $obatrekon = [];
+            $dataSet = [];
 
-        //     if (!empty($rekobat)) {
+            if (!empty($rekobat)) {
 
-        //         foreach ($rekobat as $nama) {
-        //             $index = $nama['name'];
-        //             $value = $nama['value'];
+                foreach ($rekobat as $nama) {
+                    $index = $nama['name'];
+                    $value = $nama['value'];
 
-        //             $dataSet[$index] = $value;
+                    $dataSet[$index] = $value;
 
-        //             if ($index == 'kodetail') {
-        //                 $obatrekon[] = $dataSet;
-        //                 $dataSet = [];
-        //             }
-        //         }
-        //     }
+                    if ($index == 'kodetail') {
+                        $obatrekon[] = $dataSet;
+                        $dataSet = [];
+                    }
+                }
+            }
 
-        //     // Tetap berjalan meskipun $obatrekon kosong
-        //     if (!empty($obatrekon)) {
+            // Tetap berjalan meskipun $obatrekon kosong
+            if (!empty($obatrekon)) {
 
-        //         foreach ($obatrekon as $arr) {
-        //             $savedetail = $arr['tinjut'] ?? null;
-        //             $kodetail = $arr['kodetail'] ?? null;
+                foreach ($obatrekon as $arr) {
+                    $savedetail = $arr['tinjut'] ?? null;
+                    $kodetail = $arr['kodetail'] ?? null;
 
-        //             if ($kodetail !== null && $savedetail !== null) {
-        //                 DB::table('rekonsiliasi_obat')
-        //                     ->where('kode_detail_obat', $kodetail)
-        //                     ->update([
-        //                         'lanjut' => $savedetail
-        //                     ]);
-        //             }
-        //         }
-        //     }
+                    if ($kodetail !== null && $savedetail !== null) {
+                        DB::table('rekonsiliasi_obat')
+                            ->where('kode_detail_obat', $kodetail)
+                            ->update([
+                                'lanjut' => $savedetail
+                            ]);
+                    }
+                }
+            }
 
-        //     // Proses berikutnya tetap dijalankan
-        // } catch (\Exception $e) {
-        //     $back = [
-        //         'kode' => 200,
-        //         'message' => $e->getMessage()
-        //         // 'message' => 'error Rekon Obat'
-        //     ];
-        //     echo json_encode($back);
-        //     die;
-        // }
+            // Proses berikutnya tetap dijalankan
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                'message' => $e->getMessage()
+                // 'message' => 'error Rekon Obat'
+            ];
+            echo json_encode($back);
+            die;
+        }
 
 
 
@@ -6330,6 +6471,1207 @@ class DokterController extends Controller
         echo json_encode($back);
         die;
     }
+
+    public function handoverdokter(Request $request)
+    {
+
+        $a = $request->all();
+        // dd($a);
+        $now = Carbon::now();
+        $user = auth()->user()->id_simrs;
+        $kp = auth()->user()->kode_paramedis;
+        $subyektif = $request->subject;
+        $assesment = $request->assesmen;
+        $planning = $request->planning;
+        $tiga_pertama = $request->tigap;
+        $tiga_kedua = $request->tigak;
+        $primary = $request->primary;
+        $secondary = $request->secondary;
+        $diagnosa = $request->diagnosa;
+        $diagnosa = $request->diagnosa;
+        $ku = $request->ku;
+        $kj = $request->kj;
+        $norm = $request->norm;
+
+        $unit = auth()->user()->unit;
+        $name = auth()->user()->nama;
+
+        $dt = Carbon::now()->timezone('Asia/Jakarta');
+        $date = $dt->toDateString();
+        $time = $dt->toTimeString();
+        $now = Carbon::now();
+        $sp = 'OPN';
+        $kp = auth()->user()->kode_paramedis;
+        $kondisi = $request->kopul;
+        $jenispasien = $request->alpul;
+        //jenis pasien
+        if ($jenispasien == 'Pasien Anak') {
+            $jenispasien = '1';
+        } elseif ($jenispasien == 'Pasien Bedah') {
+            $jenispasien = '2';
+        } elseif ($jenispasien == 'Pasien Non Bedah') {
+            $jenispasien = '3';
+        } elseif ($jenispasien == 'Pasien Psikomatic') {
+            $jenispasien = '4';
+        } elseif ($jenispasien == 'Pasien Kebidanan') {
+            $jenispasien = '5';
+        } else {
+            $jenispasien = '0';
+        }
+
+        //kondisi
+        if ($kondisi == 'Dirawat') {
+            $kondisi = '1';
+        } elseif ($kondisi == 'BATAL DIRAWAT') {
+            $kondisi = '3';
+        } else {
+            $kondisi = '0';
+        }
+
+        //assesmentdokter
+        try {
+            $cekcpp = DB::select('SELECT status FROM erm_cppt_dokter WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+            //ada
+            if ($cekcpp[0]->status == 1) {
+                $cekcpp = DB::select('UPDATE erm_cppt_dokter SET status = "4"  WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+
+                $assesmen = erm_cppt_dokter::create([
+                    'id_cppt_dokter' => $user,
+                    'tgl_kunjungan' => $request->tglmasuk,
+                    'tgl_input' => $request->tgl_input,
+                    'tgl_asses' => $request->tgl_asses,
+                    'tgl_selesai_asses' => $request->tgl_selesai_asses,
+
+
+                    'tgl_plg' => $request->tgl_plg,
+
+                    'kode_unit' => $unit,
+                    'kode_kunjungan' => $request->kj,
+                    'no_rm' => $request->norm,
+                    'sumber_data' => $request->sumberdata,
+                    'macam_kasus' => $request->macamkasus,
+                    'keluhan_utama' => $request->subject,
+                    'trauma' => $request->trauma,
+                    'anamnesa' => $request->anamnesa,
+                    'tata_laksana' => $request->talaksana,
+                    'tata_laksana_dpjp' => $request->talaksanadpjp,
+                    // 'kode_dpjp' => $request->kodedpjp,
+                    // 'nama_dpjp' => $request->namadpjp,
+                    'riwayat_penyakit' => $request->riwayatpenyakit,
+                    'tiga_pertama' => $request->tigap,
+                    'tiga_kedua' => $request->tigak,
+                    'edukasi' => $request->edukasi,
+
+                    'diagnosa_kerja' => $request->diagnosa,
+                    'keputusan_ruang' => $request->tinjutt,
+                    'jam_ruang' => $request->jammasukk,
+                    'kirim_ruang' => $request->jamper,
+                    'stabil' => $request->stabil,
+                    'tidak_stabil' => $request->tidakstabil,
+                    'jam_ro' => $request->keputusanruangoperasi,
+                    'jam_km' => $request->keputusankamarjenazah,
+                    'jam_plg' => $request->keputusanpulang,
+
+
+
+
+                    'cara_pulang' => $request->alpul . ' ' . $request->alpul1,
+                    'keadaan_pulang' => $request->kopul . ' ' . $request->kopul1,
+                    'primary_survey' => $request->primary,
+                    'secondary_survey' => $request->secondary,
+                    'pemfis_sistemik_1' => $request->pemfis_sistemik_1,
+                    'pemfis_sistemik_2' => $request->pemfis_sistemik_2,
+                    'pemfis_sistemik_3' => $request->pemfis_sistemik_3,
+                    'pemfis_mata' => $request->pemfis_mata,
+                    'pemfis_bahu' => $request->pemfis_bahu,
+                    'pemfis_leher' => $request->pemfis_leher,
+                    'pemfis_dada' => $request->pemfis_dada,
+                    'pemfis_perut' => $request->pemfis_perut,
+                    'pemfis_punggung' => $request->pemfis_punggung,
+                    'pemfis_tangan' => $request->pemfis_tangan,
+                    'pemfis_kaki' => $request->pemfis_kaki,
+                    'pemfis_lainya' => $request->pemfis_lainya,
+
+                    'kode_paramedis2' => $kp,
+                    'nama_paramedis2' => $name,
+                    'is_ranap' => $kondisi,
+                    'status' => '1',
+                    'status_handover' => '1',
+                    'waktu_handover' => $request->tgl_ho,
+
+
+                    'create_at' => $now
+
+
+                ]);
+            }
+
+            // $update = DB::select('UPDATE erm_cppt_dokter SET id_cppt_dokter = ?, tgl_input_2 = ?, sumber_data = ?, macam_kasus = ?, keluhan_utama = ?, trauma = ?,anamnesa = ?,tata_laksana = ?,  riwayat_penyakit = ?, tiga_pertama = ?, tiga_kedua = ?, diagnosa_kerja = ?,cara_pulang = ? ,keadaan_pulang = ?, primary_survey = ?,secondary_survey = ?, kode_paramedis_2 = ?, nama_paramedis2 = ?, is_ranap = ?, status = 2 WHERE no_rm = ? AND kode_kunjungan = ?', [$user, $now, $request->sumberdata, $request->macamkasus, $request->subject, $request->trauma, $request->anamnesa, $request->talaksana, $request->riwayatpenyakit, $request->tigap, $request->tigak, $request->diagnosa, $request->alpul . ' ' . $request->alpul1, $request->kopul . ' ' . $request->kopul1, $request->primary, $request->secondary, $kp, $name, $kondisi, $norm, $kj]);
+
+
+            // $updatee = DB::select('UPDATE ts_kunjungan SET diagx = ? WHERE no_rm = ? AND kode_kunjungan = ?', [$request->anamnesa, $norm, $kj]);
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                // 'message' => $e->getMessage()
+                'message' => 'error asses'
+
+            ];
+            echo json_encode($back);
+            die;
+        }
+        $kunjungan = DB::select('SELECT a.`tgl_masuk`FROM ts_kunjungan a WHERE a.kode_kunjungan = ?', [$kj]);
+
+        $tgl_kunjungan = $kunjungan[0]->tgl_masuk;
+        $tgl_triase = Carbon::parse($tgl_kunjungan)->subMinutes(15);
+
+        //triase
+        try {
+            $cekcpp = DB::select('SELECT status FROM ts_triase WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+            //ada
+     
+            if ($cekcpp[0]->status == 1) {
+                $cekcpp = DB::select('UPDATE ts_triase SET status = "4"  WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+
+                 $triase = ts_triase::create([
+                'no_rm' => $norm,
+                'kode_kunjungan' => $kj,
+                'keluhan_utama' => $request->keluhan_triase,
+                'pemeriksaan_fisik' => $request->pemfis_triase,
+                'diagnosa_triase' => $request->diagnosa_triase,
+                'tata_laksana' => $request->talak_triase,
+                'tindak_lanjut' => $request->tinjut_triase,
+                'sumber_informasi' => $request->si_triase,
+                'kategori_triase' => $request->kategoritriase,
+                'pemeriksaan_triase' => $request->jenisats,
+                'kategori_triase' => $request->kategoritriase,
+                'pemeriksaan_triase' => $request->jenisats,
+                'kesadaran_1' => $request->kesadaran_1,
+                'kesadaran_2' => $request->kesadaran_2,
+                'kesadaran_3' => $request->kesadaran_3,
+                'status_psikologis1' => $request->spsi1,
+                'status_psikologis2' => $request->spsi2,
+                'status_psikologis3' => $request->spsi3,
+                'status_psikologis4' => $request->spsi4,
+                'status_psikologis5' => $request->spsi5,
+                'status_psikologis6' => $request->spsi6,
+                'status_psikologis7' => $request->spsi7,
+                'status_psikologis9' => $request->spsi9,
+                'status_psikologis' => $request->spsi,
+                'kesadaran1' => $request->kesadaran1,
+                'kesadaran2' => $request->kesadaran2,
+                'kesadaran3' => $request->kesadaran3,
+                'kesadaran4' => $request->kesadaran4,
+                'kesadaran5' => $request->kesadaran5,
+                'kesadaran6' => $request->kesadaran6,
+                'kesadaran7' => $request->kesadaran7,
+                'kesadaran8' => $request->kesadaran8,
+                'kesadaran9' => $request->kesadaran9,
+                'kesadaran10' => $request->kesadaran10,
+                'kesadaran11' => $request->kesadaran11,
+                'kesadaran12' => $request->kesadaran12,
+                'jalan_nafas1' => $request->jalannafas1,
+                'jalan_nafas2' => $request->jalannafas2,
+                'jalan_nafas3' => $request->jalannafas3,
+                'jalan_nafas4' => $request->jalannafas4,
+                'jalan_nafas5' => $request->jalannafas5,
+                'upaya1' => $request->upaya1,
+                'upaya2' => $request->upaya2,
+                'upaya3' => $request->upaya3,
+                'upaya4' => $request->upaya4,
+                'upaya5' => $request->upaya5,
+                'upaya6' => $request->upaya6,
+                'upaya7' => $request->upaya7,
+                'upaya8' => $request->upaya8,
+                'upaya9' => $request->upaya9,
+                'upaya10' => $request->upaya10,
+                'upaya11' => $request->upaya11,
+                'sirkulasi1' => $request->sirkulasi1,
+                'sirkulasi2' => $request->sirkulasi2,
+                'sirkulasi3' => $request->sirkulasi3,
+                'sirkulasi4' => $request->sirkulasi4,
+                'sirkulasi5' => $request->sirkulasi5,
+                'sirkulasi6' => $request->sirkulasi6,
+                'sirkulasi7' => $request->sirkulasi7,
+                'sirkulasi8' => $request->sirkulasi8,
+                'sirkulasi9' => $request->sirkulasi9,
+                'sirkulasi10' => $request->sirkulasi10,
+                'sirkulasi11' => $request->sirkulasi11,
+                'sirkulasi12' => $request->sirkulasi12,
+                'sirkulasi13' => $request->sirkulasi13,
+                'sirkulasi14' => $request->sirkulasi14,
+                'sirkulasi15' => $request->sirkulasi15,
+                'sirkulasi16' => $request->sirkulasi16,
+                'sirkulasi17' => $request->sirkulasi17,
+                'sirkulasi18' => $request->sirkulasi18,
+                'sirkulasi19' => $request->sirkulasi19,
+                'sirkulasi20' => $request->sirkulasi20,
+                'sirkulasi21' => $request->sirkulasi21,
+                'sirkulasi22' => $request->sirkulasi22,
+                'sirkulasi23' => $request->sirkulasi23,
+                'sirkulasi24' => $request->sirkulasi24,
+                'sirkulasi25' => $request->sirkulasi25,
+                'sirkulasi26' => $request->sirkulasi26,
+
+                'gejala_respirasi1' => $request->gejala1,
+                'gejala_respirasi2' => $request->gejala2,
+                'gejala_respirasi3' => $request->gejala3,
+                'gejala_respirasi4' => $request->gejala4,
+                'gejala_respirasi5' => $request->gejala5,
+                'gejala_respirasi6' => $request->gejala6,
+                'gejala_respirasi7' => $request->gejala7,
+                'gejala_respirasi8' => $request->gejala8,
+                'gejala_respirasi9' => $request->gejala9,
+                'gejala_respirasi10' => $request->gejala10,
+                'gejala_respirasi11' => $request->gejala11,
+                'gejala_respirasi12' => $request->gejala12,
+                'gejala_respirasi13' => $request->gejala13,
+                'gejala_respirasi14' => $request->gejala14,
+                'gejala_respirasi15' => $request->gejala15,
+                'gejala_respirasi16' => $request->gejala16,
+                'gejala_respirasi17' => $request->gejala17,
+                'gejala_respirasi18' => $request->gejala18,
+                'gejala_respirasi19' => $request->gejala19,
+                'gejala_respirasi20' => $request->gejala20,
+                'gejala_respirasi21' => $request->gejala21,
+                'gejala_respirasi22' => $request->gejala22,
+                'gejala_respirasi23' => $request->gejala23,
+                'gejala_respirasi24' => $request->gejala24,
+                'gejala_respirasi25' => $request->gejala25,
+                'gejala_respirasi26' => $request->gejala26,
+                'gejala_respirasi27' => $request->gejala27,
+                'gejala_respirasi28' => $request->gejala28,
+                'gejala_respirasi29' => $request->gejala29,
+                'kardio1' => $request->kardio1,
+                'kardio2' => $request->kardio2,
+                'kardio3' => $request->kardio3,
+                'kardio4' => $request->kardio4,
+                'kardio5' => $request->kardio5,
+                'kardio6' => $request->kardio6,
+                'kardio7' => $request->kardio7,
+                'kardio8' => $request->kardio8,
+                'kardio9' => $request->kardio9,
+                'kardio10' => $request->kardio10,
+                'kardio11' => $request->kardio11,
+                'pernafasan1 ' => $request->pernafasan1,
+                'pernafasan2 ' => $request->pernafasan2,
+                'pernafasan3 ' => $request->pernafasan3,
+                'pernafasan4 ' => $request->pernafasan4,
+                'pernafasan5 ' => $request->pernafasan5,
+                'pernafasan6 ' => $request->pernafasan6,
+                'pernafasan7 ' => $request->pernafasan7,
+                'pernafasan8 ' => $request->pernafasan8,
+                'pernafasan9 ' => $request->pernafasan9,
+                'pernafasan10' => $request->pernafasan10,
+                'pernafasan11' => $request->pernafasan11,
+                'pernafasan12' => $request->pernafasan12,
+                'pernafasan13' => $request->pernafasan13,
+                'pernafasan14' => $request->pernafasan14,
+                'pernafasan15' => $request->pernafasan15,
+                'pernafasan16' => $request->pernafasan16,
+                'pernafasan17' => $request->pernafasan17,
+                'pernafasan18' => $request->pernafasan18,
+                'pernafasan19' => $request->pernafasan19,
+
+                'lain1 ' => $request->lain1,
+                'lain2 ' => $request->lain2,
+                'lain3 ' => $request->lain3,
+                'lain4 ' => $request->lain4,
+                'lain5 ' => $request->lain5,
+                'lain6 ' => $request->lain6,
+                'lain7 ' => $request->lain7,
+                'lain8 ' => $request->lain8,
+                'lain9 ' => $request->lain9,
+                'lain10' => $request->lain10,
+                'lain11' => $request->lain11,
+                'lain12' => $request->lain12,
+                'lain13' => $request->lain13,
+                'lain14' => $request->lain14,
+                'lain15' => $request->lain15,
+                'ats1lain' => $request->ats1lain,
+                'ats2lain' => $request->ats2lain,
+                'ats3lain' => $request->ats3lain,
+                'ats4lain' => $request->ats4lain,
+                'ats5lain' => $request->ats5lain,
+                'tg_entri_triase' => $request->tgl_input_triase,
+                'tgl_selesai_triase' => $request->tgl_selesai_triase,
+
+                'kode_paramedis' => $kp,
+                'jenis_triase' => $request->jenistriase,
+                'penandaan_gambar' => $request->gambar1,
+                'nama_dokter' => $name,
+                'status' => 1,
+                'tgl_masuk_triase' => $request->tgl_msk_skrining,
+                'status_handover' => '1',
+                'waktu_handover' => $request->tgl_ho,
+                'create_at' => $now
+
+            ]);
+            }
+
+            // $update = DB::select('UPDATE ts_triase
+            //   SET status = 3
+            //   WHERE status = 1 AND no_rm = ? AND kode_kunjungan = ? ', [$norm, $kj]);
+        } catch (\Throwable $e) {
+            dd([
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+                'trace'   => $e->getTraceAsString(),
+            ]);
+        }
+        //lab
+        try {
+            $datalab = json_decode($_POST['datalab'], true);
+            if ($datalab == null) {
+            } else {
+                foreach ($datalab as $nama) {
+                    $index = $nama['name'];
+                    $value = $nama['value'];
+                    $dataSet[$index] = $value;
+                    if ($index == 'cyto') {
+                        $arrayindexlab[] = $dataSet;
+                    }
+                }
+
+                $sum = 0;
+
+                foreach ($arrayindexlab as $arr) {
+                    $discount = $arr['disc'];
+                    $cyto = $arr['cyto'];
+                    $trf = array($arr['tarif']);
+                    $tarif =
+                        $sum += array_sum($trf);
+                    if ($cyto == 1) {
+                        if ($discount == $discount) {
+                            $a = $tarif + ($tarif * (50 / 100));
+
+                            $gt = $a - ($a * $discount / 100);
+                        } else {
+                            $gt = $tarif + ($tarif * (50 / 100));
+                        }
+                    } elseif ($discount == $discount) {
+                        $gt = $tarif - ($tarif * $discount / 100);
+                    } else {
+                        $gt = $tarif;
+                    }
+                }
+                $kode_header = $this->createOrderHeader();
+
+                if ($kp == 'P01') {
+                    if ($ku == '2') {
+                        $data_layanan_header = [
+                            'kode_layanan_header' => $kode_header,
+                            'tgl_entry' => $now,
+                            'tgl_periksa' => $now,
+                            'no_rm' => $request->norm,
+                            'kode_kunjungan' => $request->kj,
+                            'qty_header' => $dataSet['qty'],
+                            'keterangan' => 'PENDING',
+                            'unit_pengirim' => '1002',
+                            'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+                            'dok_kirim' => $kp,
+                            'total_layanan' => $gt,
+                            'tagihan_pribadi' => $gt,
+                            'diskon_global' => $dataSet['disc'],
+                            'status_pembayaran' => $sp,
+                            'status_layanan' => 1,
+                            'kode_unit' => '3002',
+                            'kode_tipe_transaksi' => 2,
+                            'kode_penjaminx' => $request->kp,
+                            'indikasi_klinis' => $request->indikasiklinislab,
+                            'informasi_tambahan' => $request->informasi_tambahan_lab,
+
+
+                            'pic' => $user,
+                        ];
+                        $head = ts_layanan_header_igd::create($data_layanan_header);
+                        $id_detail = $this->createLayanandetail();
+                        foreach ($arrayindexlab as $arr) {
+                            $savedetail = [
+                                'id_layanan_detail' => $id_detail,
+                                'kode_layanan_header' => $kode_header,
+                                'kode_tarif_detail' =>  $arr['kodelayanan'],
+                                'total_tarif' => $arr['tarif'],
+                                'jumlah_layanan' => $arr['qty'],
+                                'diskon_dokter' => $arr['disc'],
+                                'cyto' => $arr['cyto'],
+                                'total_layanan' => $arr['tarif'],
+                                'grantotal_layanan' => $arr['tarif'] * $arr['qty'],
+                                'status_layanan_detail' => 'OPN',
+                                'tgl_layanan_detail' => $now,
+                                'tagihan_pribadi' => $gt,
+                                'tgl_layanan_detail_2' => $now,
+                                'row_id_header' => $head['id']
+                            ];
+                            $ts_layanan_detail_igd = ts_layanan_detail_igd::create($savedetail);
+                        }
+                    } else {
+
+                        $data_layanan_header = [
+                            'kode_layanan_header' => $kode_header,
+                            'tgl_entry' => $now,
+                            'tgl_periksa' => $now,
+                            'no_rm' => $request->norm,
+                            'kode_kunjungan' => $request->kj,
+                            'qty_header' => $dataSet['qty'],
+                            'keterangan' => 'PENDING',
+                            'unit_pengirim' => '1002',
+                            'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+                            'dok_kirim' => $kp,
+                            'total_layanan' => $gt,
+                            'tagihan_pribadi' => $gt,
+                            'diskon_global' => $dataSet['disc'],
+                            'status_pembayaran' => $sp,
+                            'status_layanan' => 1,
+                            'kode_unit' => '3002',
+                            'kode_tipe_transaksi' => 1,
+                            'kode_penjaminx' => $request->kp,
+                            'indikasi_klinis' => $request->indikasiklinislab,
+                            'informasi_tambahan' => $request->informasi_tambahan_lab,
+
+
+                            'pic' => $user,
+                        ];
+                        $head = ts_layanan_header_igd::create($data_layanan_header);
+                        $id_detail = $this->createLayanandetail();
+                        foreach ($arrayindexlab as $arr) {
+                            $savedetail = [
+                                'id_layanan_detail' => $id_detail,
+                                'kode_layanan_header' => $kode_header,
+                                'kode_tarif_detail' =>  $arr['kodelayanan'],
+                                'total_tarif' => $arr['tarif'],
+                                'jumlah_layanan' => $arr['qty'],
+                                'diskon_dokter' => $arr['disc'],
+                                'cyto' => $arr['cyto'],
+                                'total_layanan' => $arr['tarif'],
+                                'grantotal_layanan' => $arr['tarif'] * $arr['qty'],
+                                'status_layanan_detail' => 'OPN',
+                                'tgl_layanan_detail' => $now,
+                                'tagihan_pribadi' => $gt,
+                                'tgl_layanan_detail_2' => $now,
+                                'row_id_header' => $head['id']
+                            ];
+                            $ts_layanan_detail_igd = ts_layanan_detail_igd::create($savedetail);
+                        }
+                    }
+                } else {
+                    $data_layanan_header = [
+                        'kode_layanan_header' => $kode_header,
+                        'tgl_entry' => $now,
+                        'tgl_periksa' => $now,
+                        'no_rm' => $request->norm,
+                        'kode_kunjungan' => $request->kj,
+                        'qty_header' => $dataSet['qty'],
+                        'keterangan' => 'PENDING',
+                        'unit_pengirim' => '1002',
+                        'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+                        'dok_kirim' => $kp,
+                        'total_layanan' => $gt,
+                        'tagihan_pribadi' => $gt,
+                        'diskon_global' => $dataSet['disc'],
+                        'status_pembayaran' => $sp,
+                        'status_layanan' => 2,
+                        'kode_unit' => '3002',
+                        'kode_tipe_transaksi' => 2,
+                        'kode_penjaminx' => $request->kp,
+                        'indikasi_klinis' => $request->indikasiklinislab,
+                        'informasi_tambahan' => $request->informasi_tambahan_lab,
+
+
+                        'pic' => $user,
+                    ];
+
+                    $head = ts_layanan_header_igd::create($data_layanan_header);
+                    $id_detail = $this->createLayanandetail();
+                    foreach ($arrayindexlab as $arr) {
+                        $savedetail = [
+                            'id_layanan_detail' => $id_detail,
+                            'kode_layanan_header' => $kode_header,
+                            'kode_tarif_detail' =>  $arr['kodelayanan'],
+                            'total_tarif' => $arr['tarif'],
+                            'jumlah_layanan' => $arr['qty'],
+                            'diskon_dokter' => $arr['disc'],
+                            'cyto' => $arr['cyto'],
+                            'total_layanan' => $arr['tarif'],
+                            'grantotal_layanan' => $arr['tarif'] * $arr['qty'],
+                            'status_layanan_detail' => 'OPN',
+                            'tgl_layanan_detail' => $now,
+                            'tagihan_penjamin' => $gt,
+                            'tgl_layanan_detail_2' => $now,
+                            'row_id_header' => $head['id']
+                        ];
+
+                        $ts_layanan_detail = ts_layanan_detail_igd::create($savedetail);
+                    }
+                }
+                $kode_header = $ts_layanan_detail['kode_layanan_header'];
+                $idhed = $ts_layanan_detail['row_id_header'];
+                $update = DB::select('UPDATE ts_layanan_header_igd SET status_order = 2 WHERE kode_kunjungan = ? AND no_rm = ?', [$request->kode_kunjungan, $request->norm]);
+                $updatediag = DB::select('UPDATE di_pasien_diagnosa_frunit SET diag_00 = ? WHERE kode_kunjungan = ? AND no_rm = ?', [$request->diagnosa, $request->kode_kunjungan, $request->norm]);
+            }
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                'message' => $e->getMessage()
+                // 'message' => 'error ORder LAB'
+            ];
+            echo json_encode($back);
+            die;
+        }
+
+        // radiologi
+
+        try {
+
+
+            $datarad = json_decode($_POST['datarad'], true);
+
+            if ($datarad == null) {
+            } else {
+                foreach ($datarad as $nama) {
+                    $index = $nama['name'];
+                    $value = $nama['value'];
+                    $dataSetr[$index] = $value;
+                    if ($index == 'cyto') {
+                        $arrayindexrad[] = $dataSetr;
+                    }
+                }
+
+                $sum = 0;
+
+                foreach ($arrayindexrad as $arr) {
+                    $discount = $arr['disc'];
+                    $cyto = $arr['cyto'];
+                    $trf = array($arr['tarif']);
+                    $tarif =
+                        $sum += array_sum($trf);
+                    if ($cyto == 1) {
+                        if ($discount == $discount) {
+                            $a = $tarif + ($tarif * (50 / 100));
+
+                            $gt = $a - ($a * $discount / 100);
+                        } else {
+                            $gt = $tarif + ($tarif * (50 / 100));
+                        }
+                    } elseif ($discount == $discount) {
+                        $gt = $tarif - ($tarif * $discount / 100);
+                    } else {
+                        $gt = $tarif;
+                    }
+                }
+                $kode_header = $this->createOrderHeaderrad();
+
+                if ($kp == 'P01') {
+                    if ($ku == '2') {
+                        $data_layanan_header = [
+                            'kode_layanan_header' => $kode_header,
+                            'tgl_entry' => $now,
+                            'tgl_periksa' => $now,
+                            'no_rm' => $request->norm,
+                            'kode_kunjungan' => $request->kj,
+                            'qty_header' => $dataSetr['qty'],
+                            'keterangan' => 'PENDING',
+                            'unit_pengirim' => '1002',
+                            'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+                            'dok_kirim' => $kp,
+                            'total_layanan' => $gt,
+                            'tagihan_pribadi' => $gt,
+                            'diskon_global' => $dataSetr['disc'],
+                            'status_pembayaran' => $sp,
+                            'status_layanan' => 1,
+                            'kode_unit' => '3003',
+                            'kode_tipe_transaksi' => 2,
+                            'kode_penjaminx' => $request->kp,
+                            'indikasi_klinis' => $request->indikasiklinisrad,
+                            'informasi_tambahan' => $request->informasi_tambahan_radiologi,
+
+
+                            'pic' => $user,
+                        ];
+                        $head = ts_layanan_header_igd::create($data_layanan_header);
+                        $id_detail = $this->createLayanandetail();
+                        foreach ($arrayindexrad as $arr) {
+                            $savedetail = [
+                                'id_layanan_detail' => $id_detail,
+                                'kode_layanan_header' => $kode_header,
+                                'kode_tarif_detail' =>  $arr['kodelayanan'],
+                                'total_tarif' => $arr['tarif'],
+                                'jumlah_layanan' => $arr['qty'],
+                                'diskon_dokter' => $arr['disc'],
+                                'cyto' => $arr['cyto'],
+                                'total_layanan' => $arr['tarif'],
+                                'grantotal_layanan' => $arr['tarif'] * $arr['qty'],
+                                'status_layanan_detail' => 'OPN',
+                                'tgl_layanan_detail' => $now,
+                                'tagihan_pribadi' => $gt,
+                                'tgl_layanan_detail_2' => $now,
+                                'row_id_header' => $head['id']
+                            ];
+                            $ts_layanan_detail_igd = ts_layanan_detail_igd::create($savedetail);
+                        }
+                    } else {
+
+                        $data_layanan_header = [
+                            'kode_layanan_header' => $kode_header,
+                            'tgl_entry' => $now,
+                            'tgl_periksa' => $now,
+                            'no_rm' => $request->norm,
+                            'kode_kunjungan' => $request->kj,
+                            'qty_header' => $dataSetr['qty'],
+                            'keterangan' => 'PENDING',
+                            'unit_pengirim' => '1002',
+                            'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+                            'dok_kirim' => $kp,
+                            'total_layanan' => $gt,
+                            'tagihan_pribadi' => $gt,
+                            'diskon_global' => $dataSetr['disc'],
+                            'status_pembayaran' => $sp,
+                            'status_layanan' => 1,
+                            'kode_unit' => '3003',
+                            'kode_tipe_transaksi' => 1,
+                            'kode_penjaminx' => $request->kp,
+                            'indikasi_klinis' => $request->indikasiklinisrad,
+                            'informasi_tambahan' => $request->informasi_tambahan_radiologi,
+
+
+                            'pic' => $user,
+                        ];
+                        $head = ts_layanan_header_igd::create($data_layanan_header);
+                        $id_detail = $this->createLayanandetail();
+                        foreach ($arrayindexrad as $arr) {
+                            $savedetail = [
+                                'id_layanan_detail' => $id_detail,
+                                'kode_layanan_header' => $kode_header,
+                                'kode_tarif_detail' =>  $arr['kodelayanan'],
+                                'total_tarif' => $arr['tarif'],
+                                'jumlah_layanan' => $arr['qty'],
+                                'diskon_dokter' => $arr['disc'],
+                                'cyto' => $arr['cyto'],
+                                'total_layanan' => $arr['tarif'],
+                                'grantotal_layanan' => $arr['tarif'] * $arr['qty'],
+                                'status_layanan_detail' => 'OPN',
+                                'tgl_layanan_detail' => $now,
+                                'tagihan_pribadi' => $gt,
+                                'tgl_layanan_detail_2' => $now,
+                                'row_id_header' => $head['id']
+                            ];
+                            $ts_layanan_detail_igd = ts_layanan_detail_igd::create($savedetail);
+                        }
+                    }
+                } else {
+                    $data_layanan_header = [
+                        'kode_layanan_header' => $kode_header,
+                        'tgl_entry' => $now,
+                        'tgl_periksa' => $now,
+                        'no_rm' => $request->norm,
+                        'kode_kunjungan' => $request->kj,
+                        'qty_header' => $dataSetr['qty'],
+                        'keterangan' => 'PENDING',
+                        'unit_pengirim' => '1002',
+                        'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+                        'dok_kirim' => $kp,
+                        'total_layanan' => $gt,
+                        'tagihan_pribadi' => $gt,
+                        'diskon_global' => $dataSetr['disc'],
+                        'status_pembayaran' => $sp,
+                        'status_layanan' => 2,
+                        'kode_unit' => '3003',
+                        'kode_tipe_transaksi' => 2,
+                        'kode_penjaminx' => $request->kp,
+                        'indikasi_klinis' => $request->indikasiklinisrad,
+                        'informasi_tambahan' => $request->informasi_tambahan_radiologi,
+
+
+                        'pic' => $user,
+                    ];
+
+                    $head = ts_layanan_header_igd::create($data_layanan_header);
+                    $id_detail = $this->createLayanandetail();
+                    foreach ($arrayindexrad as $arr) {
+                        $savedetail = [
+                            'id_layanan_detail' => $id_detail,
+                            'kode_layanan_header' => $kode_header,
+                            'kode_tarif_detail' =>  $arr['kodelayanan'],
+                            'total_tarif' => $arr['tarif'],
+                            'jumlah_layanan' => $arr['qty'],
+                            'diskon_dokter' => $arr['disc'],
+                            'cyto' => $arr['cyto'],
+                            'total_layanan' => $arr['tarif'],
+                            'grantotal_layanan' => $arr['tarif'] * $arr['qty'],
+                            'status_layanan_detail' => 'OPN',
+                            'tgl_layanan_detail' => $now,
+                            'tagihan_penjamin' => $gt,
+                            'tgl_layanan_detail_2' => $now,
+                            'row_id_header' => $head['id']
+                        ];
+
+                        $ts_layanan_detail = ts_layanan_detail_igd::create($savedetail);
+                    }
+                }
+                $kode_header = $ts_layanan_detail['kode_layanan_header'];
+                $idhed = $ts_layanan_detail['row_id_header'];
+                $update = DB::select('UPDATE ts_layanan_header_igd SET status_order = 2
+                WHERE kode_kunjungan = ? AND no_rm = ?', [$request->kode_kunjungan, $request->norm]);
+            }
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                // 'message' => $e->getMessage()
+                'message' => 'error order rad'
+            ];
+            echo json_encode($back);
+            die;
+        }
+
+        // tindakan dpjp
+        try {
+            $tindakandpjp = json_decode($_POST['tindakandpjp'], true);
+            if ($tindakandpjp == null) {
+            } else {
+                // dd($tindakandpjp);
+                foreach ($tindakandpjp as $nama) {
+                    $index = $nama['name'];
+                    $value = $nama['value'];
+                    $dataSet[$index] = $value;
+                    if ($index == 'talaksanadpjp') {
+                        $tindakan[] = $dataSet;
+                    }
+                }
+                // $id_detail = $this->createLayanandetail();
+                foreach ($tindakan as $arrr) {
+                    $savedetail = [
+                        // 'kode_detail_obat' => $id_detail,
+                        'no_rm' => $norm,
+                        'kode_kunjungan' => $kj,
+                        'kode_unit' => '1002',
+                        'kode_paramedis' => $arrr['kode_dpjp[]'],
+                        'tindakan_kedokteran' => $arrr['talaksanadpjp'],
+                        'tgl_input' => $now,
+                        'user' => $name,
+
+                        'status' => 1
+
+                    ];
+                    $tindakandpjpdetail = erm_tindakan_kedokteran::create($savedetail);
+                }
+            }
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                // 'message' => $e->getMessage()
+                'message' => 'error tindakan dpjp'
+            ];
+            echo json_encode($back);
+            die;
+        }
+        // tindakan raber
+        try {
+            $tindakanraber = json_decode($_POST['tindakanraber'], true);
+            if ($tindakanraber == null) {
+            } else {
+                foreach ($tindakanraber as $nama) {
+                    $index = $nama['name'];
+                    $value = $nama['value'];
+                    $dataSet[$index] = $value;
+                    if ($index == 'talaksanaraber') {
+                        $tindakanrbr[] = $dataSet;
+                    }
+                }
+                // $id_detail = $this->createLayanandetail();
+                foreach ($tindakanrbr as $rab) {
+                    $savedetail = [
+                        // 'kode_detail_obat' => $id_detail,
+                        'no_rm' => $norm,
+                        'kode_kunjungan' => $kj,
+                        'kode_unit' => '1002',
+                        'kode_paramedis' => $rab['kode_raber[]'],
+                        'tindakan_kedokteran' => $rab['talaksanaraber'],
+                        'tgl_input' => $now,
+                        'user' => $name,
+
+                        'status_raber' => 1,
+                        'status' => 1
+
+                    ];
+                    $tindakandpjpdetail = erm_tindakan_kedokteran::create($savedetail);
+                }
+            }
+        } catch (\Exception $e) {
+
+            dd([
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+                'trace'   => $e->getTraceAsString(),
+            ]);
+
+            // $back = [
+            //     'kode' => 200,
+            //     // 'message' => $e->getMessage()
+            //     'message' => 'error Raber'
+            // ];
+            // echo json_encode($back);
+            // die;
+        }
+        // tindakan dpjp 30 menit pertama
+        // try {
+        //     $tindakandpjptigap = json_decode($_POST['tindakandpjptigap'], true);
+        //     // dd($tindakandpjptigap);
+        //     if ($tindakandpjptigap == null) {
+        //     } else {
+        //         foreach ($tindakandpjptigap as $nama) {
+        //             $index = $nama['name'];
+        //             $value = $nama['value'];
+        //             $dataSet[$index] = $value;
+        //             if ($index == 'talaksanadpjp30p') {
+        //                 $tindakan30p[] = $dataSet;
+        //             }
+        //         }
+        //         // $id_detail = $this->createLayanandetail();
+        //         foreach ($tindakan30p as $arrr) {
+        //             $savedetail = [
+        //                 // 'kode_detail_obat' => $id_detail,
+        //                 'no_rm' => $norm,
+        //                 'kode_kunjungan' => $kj,
+        //                 'kode_unit' => '1002',
+        //                 'kode_paramedis' => $arrr['kode_dpjp_30p[]'],
+        //                 'tiga_pertama' => $arrr['talaksanadpjp30p'],
+        //                 'tgl_input' => $now,
+        //                 'status' => 1
+
+        //             ];
+
+        //             $tindakandpjpdetail = erm_tindakan_kedokteran::create($savedetail);
+        //     // dd($tindakandpjpdetail);
+
+        //         }
+        //     }
+        // } catch (\Exception $e) {
+        //     $back = [
+        //         'kode' => 200,
+        //         'message' => $e->getMessage()
+        //     ];
+        //     echo json_encode($back);
+        //     die;
+        // }
+        // tindakan dpjp 30 menit kedua
+        // try {
+        //     $tindakandpjptigak = json_decode($_POST['tindakandpjptigak'], true);
+        //     if ($tindakandpjptigak == null) {
+        //     } else {
+        //         foreach ($tindakandpjptigak as $nama) {
+        //             $index = $nama['name'];
+        //             $value = $nama['value'];
+        //             $dataSet[$index] = $value;
+        //             if ($index == 'talaksanadpjp30k') {
+        //                 $tindakan30k[] = $dataSet;
+        //             }
+        //         }
+        //         // $id_detail = $this->createLayanandetail();
+        //         foreach ($tindakan30k as $arrr) {
+        //             $savedetail = [
+        //                 // 'kode_detail_obat' => $id_detail,
+        //                 'no_rm' => $norm,
+        //                 'kode_kunjungan' => $kj,
+        //                 'kode_unit' => '1002',
+        //                 'kode_paramedis' => $arrr['kode_dpjp_30k[]'],
+        //                 'tiga_kedua' => $arrr['talaksanadpjp30k'],
+        //                 'tgl_input' => $now,
+        //                 'status' => 1
+
+        //             ];
+        //             $tindakandpjpdetail = erm_tindakan_kedokteran::create($savedetail);
+        //         }
+        //     }
+        // } catch (\Exception $e) {
+        //     $back = [
+        //         'kode' => 200,
+        //         'message' => $e->getMessage()
+        //     ];
+        //     echo json_encode($back);
+        //     die;
+        // }
+
+
+        // rekonobat
+        try {
+
+           $rekobat = json_decode($_POST['rekobat'], true);
+
+            $obatrekon = [];
+            $dataSet = [];
+
+            if (!empty($rekobat)) {
+
+                foreach ($rekobat as $nama) {
+                    $index = $nama['name'];
+                    $value = $nama['value'];
+
+                    $dataSet[$index] = $value;
+
+                    if ($index == 'kodetail') {
+                        $obatrekon[] = $dataSet;
+                        $dataSet = [];
+                    }
+                }
+            }
+
+            // Tetap berjalan meskipun $obatrekon kosong
+            if (!empty($obatrekon)) {
+
+                foreach ($obatrekon as $arr) {
+                    $savedetail = $arr['tinjut'] ?? null;
+                    $kodetail = $arr['kodetail'] ?? null;
+
+                    if ($kodetail !== null && $savedetail !== null) {
+                        DB::table('rekonsiliasi_obat')
+                            ->where('kode_detail_obat', $kodetail)
+                            ->update([
+                                'lanjut' => $savedetail
+                            ]);
+                    }
+                }
+            }
+
+            // Proses berikutnya tetap dijalankan
+        } catch (\Exception $e) {
+            $back = [
+                'kode' => 200,
+                'message' => $e->getMessage()
+                // 'message' => 'error Rekon Obat'
+            ];
+            echo json_encode($back);
+            die;
+        }
+
+
+
+        //tindakan GP
+        // try {
+        //     $tindakangp = json_decode($_POST['tindakangp'], true);
+
+
+        //     if ($tindakangp == null) {
+        //     } else {
+        //         foreach ($tindakangp as $nama) {
+        //             $index = $nama['name'];
+        //             $value = $nama['value'];
+        //             $dataGP[$index] = $value;
+        //             if ($index == 'kode_dpjp') {
+        //                 $arrayindexgp[] = $dataGP;
+        //             }
+        //         }
+        //         $sum = 0;
+        //         foreach ($arrayindexgp as $gp) {
+        //             $discount = 0;
+        //             $cyto = 0;
+        //             $trf = array($gp['tarif']);
+        //             $tarif =
+        //                 $sum += array_sum($trf);
+        //             if ($cyto == 1) {
+        //                 if ($discount == $discount) {
+        //                     $a = $tarif + ($tarif * (50 / 100));
+
+        //                     $gt = $a - ($a * $discount / 100);
+        //                 } else {
+        //                     $gt = $tarif + ($tarif * (50 / 100));
+        //                 }
+        //             } elseif ($discount == $discount) {
+        //                 $gt = $tarif - ($tarif * $discount / 100);
+        //             } else {
+        //                 $gt = $tarif;
+        //             }
+        //         }
+        //         $kode_headergp = $this->createOrderHeadergp();
+        //         if ($kp == 'P01') {
+        //             if ($ku == '2') {
+        //                 $data_layanan_header = [
+        //                     'kode_layanan_header' => $kode_headergp,
+        //                     'tgl_entry' => $now,
+        //                     'tgl_periksa' => $now,
+        //                     'no_rm' => $request->norm,
+        //                     'kode_kunjungan' => $request->kj,
+        //                     'qty_header' => $dataGP['qty'],
+        //                     'keterangan' => 'PENDING',
+        //                     'unit_pengirim' => $unit,
+        //                     'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+        //                     'dok_kirim' => $kp,
+        //                     'total_layanan' => $gt,
+        //                     'tagihan_pribadi' => $gt,
+        //                     'diskon_global' => 0,
+        //                     'status_pembayaran' => $sp,
+        //                     'status_layanan' => 1,
+        //                     'status_order' => 1,
+        //                     'kode_unit' => '1002',
+        //                     'kode_tipe_transaksi' => 2,
+        //                     'kode_penjaminx' => $request->kp,
+        //                     // 'pic' => $user,
+        //                 ];
+
+        //                 $head = ts_layanan_header_igd::create($data_layanan_header);
+
+        //                 $id_detail = $this->createLayanandetailgp();
+        //                 foreach ($arrayindexgp as $gp) {
+        //                     $savedetailgp = [
+        //                         'id_layanan_detail' => $id_detail,
+        //                         'kode_layanan_header' => $kode_headergp,
+        //                         'kode_tarif_detail' =>  $gp['kodelayanan'],
+        //                         'total_tarif' => $gp['tarif'],
+        //                         'kode_dokter1' => $gp['kode_dpjp'],
+
+        //                         'jumlah_layanan' => $gp['qty'],
+        //                         'diskon_dokter' => 0,
+        //                         'cyto' => 0,
+        //                         'total_layanan' => $gp['tarif'],
+        //                         'grantotal_layanan' => $gp['tarif'] * $gp['qty'],
+        //                         'status_layanan_detail' => 'OPN',
+        //                         'tgl_layanan_detail' => $now,
+        //                         'tagihan_pribadi' => $gt,
+        //                         'tgl_layanan_detail_2' => $now,
+        //                         'row_id_header' => $head['id']
+        //                     ];
+
+        //                     $ts_layanan_detail_igd = ts_layanan_detail_igd::create($savedetailgp);
+        //                 }
+        //             } else {
+
+        //                 $data_layanan_header = [
+        //                     'kode_layanan_header' => $kode_headergp,
+        //                     'tgl_entry' => $now,
+        //                     'tgl_periksa' => $now,
+        //                     'no_rm' => $request->norm,
+        //                     'kode_kunjungan' => $request->kj,
+        //                     'qty_header' => $dataGP['qty'],
+        //                     'keterangan' => 'PENDING',
+        //                     'unit_pengirim' => $unit,
+        //                     'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+        //                     'dok_kirim' => $kp,
+        //                     'total_layanan' => $gt,
+        //                     'tagihan_pribadi' => $gt,
+        //                     'diskon_global' => 0,
+        //                     'status_pembayaran' => $sp,
+        //                     'status_layanan' => 1,
+        //                     'status_order' => 1,
+        //                     'kode_unit' => '1002',
+        //                     'kode_tipe_transaksi' => 1,
+        //                     'kode_penjaminx' => $request->kp,
+        //                     // 'pic' => $user,
+        //                 ];
+        //                 $head = ts_layanan_header_igd::create($data_layanan_header);
+
+
+        //                 $id_detail = $this->createLayanandetailgp();
+        //                 foreach ($arrayindexgp as $gp) {
+        //                     $savedetailgp = [
+        //                         'id_layanan_detail' => $id_detail,
+        //                         'kode_layanan_header' => $kode_headergp,
+        //                         'kode_tarif_detail' =>  $gp['kodelayanan'],
+        //                         'total_tarif' => $gp['tarif'],
+        //                         'jumlah_layanan' => $gp['qty'],
+        //                         'diskon_dokter' => 0,
+        //                         'kode_dokter1' => $gp['kode_dpjp'],
+
+        //                         'cyto' => 0,
+        //                         'total_layanan' => $gp['tarif'],
+        //                         'grantotal_layanan' => $gp['tarif'] * $gp['qty'],
+        //                         'status_layanan_detail' => 'OPN',
+        //                         'tgl_layanan_detail' => $now,
+        //                         'tagihan_pribadi' => $gt,
+        //                         'tgl_layanan_detail_2' => $now,
+        //                         'row_id_header' => $head['id']
+        //                     ];
+
+        //                     $ts_layanan_detail_igd = ts_layanan_detail_igd::create($savedetailgp);
+        //                 }
+        //             }
+        //         } else {
+        //             $data_layanan_header = [
+        //                 'kode_layanan_header' => $kode_headergp,
+        //                 'tgl_entry' => $now,
+        //                 'tgl_periksa' => $now,
+        //                 'no_rm' => $request->norm,
+        //                 'kode_kunjungan' => $request->kj,
+        //                 'qty_header' => $dataGP['qty'],
+        //                 'keterangan' => 'PENDING',
+        //                 'unit_pengirim' => $unit,
+        //                 'diagnosa' => $request->diagnosa . ' ' . $request->diagnosa1,
+        //                 'dok_kirim' => $kp,
+        //                 'total_layanan' => $gt,
+        //                 'tagihan_pribadi' => $gt,
+        //                 'diskon_global' => 0,
+        //                 'status_pembayaran' => $sp,
+        //                 'status_layanan' => 2,
+        //                 'status_order' => 1,
+        //                 'kode_unit' => '1002',
+        //                 'kode_tipe_transaksi' => 2,
+        //                 'kode_penjaminx' => $request->kp,
+        //                 // 'pic' => $user,
+        //             ];
+
+        //             $head = ts_layanan_header_igd::create($data_layanan_header);
+
+
+        //             $id_detail = $this->createLayanandetailgp();
+        //             foreach ($arrayindexgp as $gp) {
+        //                 $savedetailgp = [
+        //                     'id_layanan_detail' => $id_detail,
+        //                     'kode_layanan_header' => $kode_headergp,
+        //                     'kode_tarif_detail' =>  $gp['kodelayanan'],
+        //                     'total_tarif' => $gp['tarif'],
+        //                     'jumlah_layanan' => $gp['qty'],
+        //                     'kode_dokter1' => $gp['kode_dpjp'],
+
+        //                     'diskon_dokter' => 0,
+        //                     'cyto' => 0,
+        //                     'total_layanan' => $gp['tarif'],
+        //                     'grantotal_layanan' => $gp['tarif'] * $gp['qty'],
+        //                     'status_layanan_detail' => 'OPN',
+        //                     'tgl_layanan_detail' => $now,
+        //                     'tagihan_penjamin' => $gt,
+        //                     'tgl_layanan_detail_2' => $now,
+        //                     'row_id_header' => $head['id']
+        //                 ];
+
+        //                 $ts_layanan_detail = ts_layanan_detail_igd::create($savedetailgp);
+        //             }
+        //         }
+        //         $kode_header = $ts_layanan_detail['kode_layanan_header'];
+        //         $idhed = $ts_layanan_detail['row_id_header'];
+        //         $update = DB::select('UPDATE ts_layanan_header_igd SET status_order = 2 WHERE kode_kunjungan = ? AND no_rm = ?', [$request->kode_kunjungan, $request->norm]);
+        //     }
+        // } catch (\Exception $e) {
+        //     $back = [
+        //         'kode' => 200,
+        //         'message' => $e->getMessage()
+        //     ];
+        //     echo json_encode($back);
+        //     die;
+        // }
+        // try {
+
+        //     $updatriase = DB::select('UPDATE ts_triase SET kode_paramedis_update = ?, jenis_triase = ?, tg_entri_triase_update = ?,klasifikasi_pasien = ?,kategori_triase = ?,pemeriksaan_triase = ?, kesadaran1 = ?,kesadaran2 = ?, kesadaran3 = ?, kesadaran4 = ?,kesadaran5 = ?, kesadaran6 = ?,kesadaran8 = ?,kesadaran9 = ?,kesadaran10 = ?,kesadaran11 = ?,kesadaran12 = ?,jalan_nafas1 = ?,jalan_nafas2 = ?,jalan_nafas3 = ?,jalan_nafas4 = ?,jalan_nafas5 = ?,upaya1 = ?,upaya2 = ?,upaya3 = ?,upaya4 = ?,upaya5 = ?,upaya6 = ?,upaya7 = ?,upaya8 = ?,sirkulasi1 = ?,sirkulasi2 = ?,sirkulasi3 = ?,sirkulasi4 = ?,sirkulasi5 = ?,sirkulasi6 = ?,sirkulasi7 = ?,sirkulasi8 = ?,sirkulasi9 = ?,sirkulasi10 = ?,sirkulasi11 = ?,sirkulasi12 = ?,sirkulasi13 = ?,sirkulasi14 = ?,sirkulasi15 = ?,sirkulasi16 = ?,sirkulasi17 = ?,sirkulasi18 = ?,sirkulasi20 = ?,sirkulasi21 = ?,sirkulasi22 = ?,sirkulasi23 = ?,sirkulasi24 = ?,sirkulasi25 = ?,gejala_respirasi1  = ?,gejala_respirasi2  = ?,gejala_respirasi3  = ?,gejala_respirasi4  = ?,gejala_respirasi5  = ?,gejala_respirasi7  = ?,gejala_respirasi8  = ?,gejala_respirasi9  = ?,gejala_respirasi10 = ?,gejala_respirasi11 = ?,gejala_respirasi12 = ?,gejala_respirasi13 = ?,gejala_respirasi14 = ?,gejala_respirasi15 = ?,gejala_respirasi16 = ?,gejala_respirasi17 = ?,gejala_respirasi18 = ?,gejala_respirasi19 = ?,gejala_respirasi20 = ?,gejala_respirasi21 = ?,gejala_respirasi22 = ?,gejala_respirasi23 = ?,gejala_respirasi24 = ?,gejala_respirasi25 = ?,gejala_respirasi26 = ?,gejala_respirasi27 = ?,gejala_respirasi28 = ?,gejala_respirasi29 = ?,status = 2 WHERE kode_kunjungan = 22495703', [$kp, $request->jenistriase, $dt, $request->klasifikasipasien, $request->kategoritriase, $request->jenisats, $request->kesadaran1, $request->kesadaran2, $request->kesadaran3, $request->kesadaran4, $request->kesadaran5, $request->kesadaran6, $request->kesadaran7, $request->kesadaran8, $request->kesadaran9, $request->kesadaran10, $request->kesadaran11, $request->kesadaran12, $request->jalannafas1, $request->jalannafas2, $request->jalannafas3, $request->jalannafas4, $request->jalannafas5, $request->upaya1, $request->upaya2, $request->upaya3, $request->upaya4, $request->upaya5, $request->upaya6, $request->upaya7, $request->upaya8, $request->sirkulasi1, $request->sirkulasi2, $request->sirkulasi3, $request->sirkulasi4, $request->sirkulasi5, $request->sirkulasi6, $request->sirkulasi7, $request->sirkulasi8, $request->sirkulasi9, $request->sirkulasi10, $request->sirkulasi11, $request->sirkulasi12, $request->sirkulasi13, $request->sirkulasi14, $request->sirkulasi15, $request->sirkulasi16, $request->sirkulasi17, $request->sirkulasi18, $request->sirkulasi19, $request->sirkulasi20, $request->sirkulasi21, $request->sirkulasi22, $request->sirkulasi23, $request->sirkulasi24, $request->sirkulasi25, $request->gejala1, $request->gejala2, $request->gejala3, $request->gejala4, $request->gejala5, $request->gejala6, $request->gejala7, $request->gejala8, $request->gejala9, $request->gejala10, $request->gejala11, $request->gejala12, $request->gejala13, $request->gejala14, $request->gejala15, $request->gejala16, $request->gejala17, $request->gejala18, $request->gejala19, $request->gejala20, $request->gejala21, $request->gejala22, $request->gejala23, $request->gejala24, $request->gejala25, $request->gejala26, $request->gejala27, $request->gejala28, $request->gejala29, $request->kj]);
+        //     dd($updatriase);
+
+
+        //     // $updatee = DB::select('UPDATE ts_kunjungan SET diagx = ? WHERE no_rm = ? AND kode_kunjungan = ?', [$request->anamnesa, $norm, $kj]);
+        // } catch (\Exception $e) {
+        //     $back = [
+        //         'kode' => 200,
+        //         'message' => $e->getMessage()
+        //     ];
+        //     echo json_encode($back);
+        //     die;
+        // }
+
+        $back = [
+            'kode' => 200,
+            'message' => 'Berhasil'
+        ];
+        echo json_encode($back);
+        die;
+    }
+
 
     public function updateassesdokbid(Request $request)
     {
@@ -6885,6 +8227,8 @@ class DokterController extends Controller
         // tindakan dpjp
         try {
             $tindakandjp = json_decode($_POST['tindakandjp'], true);
+            if ($tindakandjp == null) {
+            } else {
             foreach ($tindakandjp as $nama) {
                 $index = $nama['name'];
                 $value = $nama['value'];
@@ -6907,6 +8251,7 @@ class DokterController extends Controller
 
                 ];
                 $tindakandpjpdetail = erm_tindakan_kedokteran::create($savedetail);
+            }
             }
         } catch (\Exception $e) {
             $back = [
@@ -30304,14 +31649,14 @@ Aktivitas dikurangi / bertambah ' . $assesper[0]->berkurang_nyeri, 1);
         // $jamklrrrrrr = Carbon::parse($kunjungan[0]->tgl_keluar)->format('H:i:s');
         // dd($tglmasuk, $tglklr, $kunjungan[0]);
         $triase = DB::select('SELECT * FROM ts_triase
-           WHERE no_rm = ? AND kode_kunjungan = ? AND STATUS IN (1,2) ', [$norm, $kj]);
+           WHERE no_rm = ? AND kode_kunjungan = ? AND STATUS = 1', [$norm, $kj]);
 
         $assesper = DB::select('SELECT * FROM erm_cppt_perawat
           WHERE no_rm = ? AND kode_kunjungan = ?', [$norm, $kj]);
         $tglassp = Carbon::parse($assesper[0]->tgl_input)->format('d-M-Y');
         $jamassp = Carbon::parse($assesper[0]->tgl_input)->format('H:i:s');
-        $assesbid = DB::select('SELECT * FROM erm_cppt_kebidanan WHERE no_rm = ? AND kode_kunjungan = ?', [$norm, $kj]);
-        $assesbidbay = DB::select('SELECT * FROM erm_cppt_kebidanan_bayi WHERE no_rm = ? AND kode_kunjungan = ? AND status IN (1,2)', [$norm, $kj]);
+        $assesbid = DB::select('SELECT * FROM erm_cppt_kebidanan WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+        $assesbidbay = DB::select('SELECT * FROM erm_cppt_kebidanan_bayi WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
 
         $riwayatorderrad = DB::select('SELECT
         -- a.no_rm,
@@ -30376,7 +31721,7 @@ Aktivitas dikurangi / bertambah ' . $assesper[0]->berkurang_nyeri, 1);
         $ttv = DB::select('SELECT tekanan_darah, sumber_data, SPO2, frekuensi_nafas, keadaan_umum, kesadaran, frekuensi_nadi, suhu, berat_badan, umur FROM erm_cppt_perawat WHERE no_rm = ? AND kode_kunjungan = ?', [$norm, $kj]);
         $riwayatrekonobat = DB::select('SELECT * FROM rekonsiliasi_obat
         WHERE kode_kunjungan = ?', [$kj]);
-        $tindakan = DB::select('SELECT * FROM erm_tindakan_kedokteran WHERE no_rm = ? AND kode_kunjungan = ?', [$norm, $kj]);
+        $tindakan = DB::select('SELECT * FROM erm_tindakan_kedokteran WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
         $tindakanp = DB::select('SELECT * FROM erm_tindakan_keperawatan WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
 
 

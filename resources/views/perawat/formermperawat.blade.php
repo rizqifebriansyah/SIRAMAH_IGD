@@ -16,7 +16,136 @@
     </div>
 </div>
 
+ <div class="row">
+        <div class="col-md-12">
+            <div class="card-header">
+                <a class=" btn btn-info btn-sm" id="hasillabo">
+                    <i class="bi bi-journal-text"></i>
+                    Hasil laboratorium
+                </a>
+                <a class=" btn btn-info btn-sm " id="hasilradio">
+                    <i class="bi bi-journal-text "></i>
+                    Hasil Radiologi
+                </a>
+                <a class=" btn btn-info btn-sm hasilcppt " id="hasilpa" href="#">
+                    <i class="bi bi-journal-text"></i>
+                    Hasil Lab PA
+                </a>
+            </div>
+        </div>
+
+    </div>
+<div class="card-body hasil">
+    <!-- hasillab -->
+    <div id="hasillab" class="modal">
+
+        <!-- Modal content -->
+        <div class="modal-content" style="margin-bottom: 30px">
+            <span class="close float-right">&times;</span>
+            @if ($cek1 == null)
+            <h4>Tidak ada Hasil Laboratorium</h4>
+            @else
+            @foreach ($cek1 as $c)
+            <div class="card">
+                <div class="card-header"></div>
+                <div class="card-body">
+                    <iframe src="//192.168.2.74/smartlab_waled/his/his_report?hisno={{ $c->kode_layanan_header }}" width="1350px" height="650px"></iframe>
+                    <iframe src="//192.168.2.77/smartlab_waled/his/his_report?hisno={{ $c->kode_layanan_header }}" width="1350px" height="650px"></iframe>
+
+                </div>
+            </div>
+            @endforeach
+            @endif
+        </div>
+
+    </div>
+    <!-- hasilradiologi -->
+    <div id="hasilradioo" class="modall">
+
+        <!-- Modal content -->
+        <div class="modal-content" style="margin-bottom: 30px">
+
+            <span class="closee float-right">&times;</span>
+            @if ($cekr == null)
+            <h4>Tidak ada Hasil Radiologi</h4>
+            @else
+            @foreach ($cekr as $c)
+            <div class="card card-primary card-outline mb-4">
+                <div class="card-header">
+                    <div class="card-title">Hasil Expertisi pasien {{$c->ACCESSIONNUMBER}} <a href="{{ $c->URL }}" target="_blank" class="badge badge-info">
+                            LIHAT GAMBAR
+                        </a></div>
+                </div>
+                <form>
+                    <div class="card-body">
+
+                        <div class="mb-3">
+                            <label for="exampleInputEmail1" class="form-label">Pemeriksaan</label>
+                            <input type="text" value="{{$c->PROCEDURENAME}}" class="form-control" name="" id="" />
+
+                        </div>
+                        <div class="mb-3">
+
+                            <textarea class="form-control" id="" name="" rows="10">Dokter  : {{$c->APPROVER}}  &#13;&#10; &#13;&#10;Hasil :  &#13;&#10;{{$c->REPORT}} </textarea>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                    </div>
+                </form>
+            </div>
+            @endforeach
+            @endif
+
+        </div>
+
+    </div>
+    <!-- hasillapa -->
+    <div id="hasillabpa" class="modalll">
+
+        <!-- Modal content -->
+        <div class="modal-content" style="margin-bottom: 30px">
+
+            <span class="closeee float-right">&times;</span>
+            @if ($cekpa == null)
+            <h4>Tidak ada Hasil Lab PA </h4>
+            @else
+            @foreach ($cekpa as $pa => $p)
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Hasil Expertise Patologi Anatomi
+                        {{ $p->tgl_baca }}
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="note-editable card-block" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" autocorrect="true">
+                        <h1><u>{{ $p->nama_px }}
+                            </u></h1>
+                        <h4>{{ $p->kode_header }}</h4>
+                        <p>{{ $p->hasil }}</p>
+                        <ul>
+                            <li>{{ $p->tipe }}</li>
+                            <li>{{ $p->diagnostik_klinik }}</li>
+                            <li>{{ $p->diagnostik_pasca_bedah }}</li>
+                        </ul>
+                        <p>Dokter Baca</p>
+                        <p>{{ $p->nama_dokter }}</p>
+                    </div>
+                </div>
+
+
+
+            </div>
+            @endforeach
+
+            @endif
+
+        </div>
+
+    </div>
+</div>
 <div class="card-body">
+
     <!-- cppt dokter -->
     <div id="cpptdokter" class="modalld">
 
@@ -4716,7 +4845,7 @@
                                             <tbody>
                                                 @foreach($tindakan as $ti => $t)
                                                 <tr>
-                                                    <td >{{$t->tgl_plan}} </td>
+                                                    <td>{{$t->tgl_plan}} </td>
 
                                                     <td class="wtt">{{$t->waktu_tindakan}} </td>
                                                     <td class="tindakan"> {{$t->tindakan_keperawatan}} </td>
@@ -5155,7 +5284,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                      <td class="text-bold font-italic"> tinggi badan</td>
+                                                    <td class="text-bold font-italic"> tinggi badan</td>
                                                     <td>
                                                         <div class="input-group">
                                                             <input type="text" class="form-control" placeholder="Tinggi badan Pasien ..." name="tinggibadan" id="tinggibadan" aria-label="Recipient's username" aria-describedby="basic-addon2" value="{{$assesper[0]->tinggi_badan}}">
@@ -7083,7 +7212,7 @@
 
                                                             <td>
                                                                 <div class="form-group">
-                                                                    <input type="number" name="pnvalue" id="pnvalue" class="form-control" min="0" value="{{$assesper[0]->penurunan_bb}}"placeholder="Enter first value" required />
+                                                                    <input type="number" name="pnvalue" id="pnvalue" class="form-control" min="0" value="{{$assesper[0]->penurunan_bb}}" placeholder="Enter first value" required />
 
                                                                 </div>
                                                             </td>
@@ -7108,7 +7237,7 @@
                                                             <td>0 <br><br>1</td>
                                                             <td>
                                                                 <div class="form-group">
-                                                                    <input type="number" name="nmvalue" id="nmvalue" class="form-control" min="0"  value="{{$assesper[0]->asupan}}" placeholder="Enter first value" required />
+                                                                    <input type="number" name="nmvalue" id="nmvalue" class="form-control" min="0" value="{{$assesper[0]->asupan}}" placeholder="Enter first value" required />
 
                                                                 </div>
                                                             </td>
@@ -7128,7 +7257,7 @@
                                                             <td>Total score</td>
                                                             <td>
                                                                 <div class="form-group">
-                                                                    <input readonly type="number" name="totalnutrisi" id="totalnutrisi" class="form-control" min="0" value="{{$assesper[0]->total_nutrisi_dws}}"  required />
+                                                                    <input readonly type="number" name="totalnutrisi" id="totalnutrisi" class="form-control" min="0" value="{{$assesper[0]->total_nutrisi_dws}}" required />
                                                                 </div>
                                                             </td>
 
@@ -7193,7 +7322,7 @@
                                                             <td>Total score</td>
                                                             <td>
                                                                 <div class="form-group">
-                                                                    <input readonly type="number" name="totalnutrisi1" id="totalnutrisi1" class="form-control" min="0" value="{{$assesper[0]->total_nutrisi_ank}}"  required />
+                                                                    <input readonly type="number" name="totalnutrisi1" id="totalnutrisi1" class="form-control" min="0" value="{{$assesper[0]->total_nutrisi_ank}}" required />
                                                                 </div>
                                                             </td>
 
@@ -7455,7 +7584,7 @@
                                             <tbody>
                                                 @foreach($tindakan as $ti => $t)
                                                 <tr>
-                                                    <td >{{$t->tgl_plan}} </td>
+                                                    <td>{{$t->tgl_plan}} </td>
 
                                                     <td class="wtt">{{$t->waktu_tindakan}} </td>
                                                     <td class="tindakan"> {{$t->tindakan_keperawatan}} </td>
@@ -7692,7 +7821,134 @@
 
 <!-- form kebidanan igd kebidanan  -->
 @else
+<div class="row">
+    <div class="col-md-12">
+        <div class="card-header">
+            <a class=" btn btn-info btn-sm" id="hasillabo">
+                <i class="bi bi-journal-text"></i>
+                Hasil laboratorium
+            </a>
+            <a class=" btn btn-info btn-sm " id="hasilradio">
+                <i class="bi bi-journal-text "></i>
+                Hasil Radiologi
+            </a>
+            <a class=" btn btn-info btn-sm hasilcppt " id="hasilpa" href="#">
+                <i class="bi bi-journal-text"></i>
+                Hasil Lab PA
+            </a>
+        </div>
+    </div>
 
+</div>
+<div class="card-body hasil">
+    <!-- hasillab -->
+    <div id="hasillab" class="modal">
+
+        <!-- Modal content -->
+        <div class="modal-content" style="margin-bottom: 30px">
+            <span class="close float-right">&times;</span>
+            @if ($cek1 == null)
+            <h4>Tidak ada Hasil Laboratorium</h4>
+            @else
+            @foreach ($cek1 as $c)
+            <div class="card">
+                <div class="card-header"></div>
+                <div class="card-body">
+                    <iframe src="//192.168.2.74/smartlab_waled/his/his_report?hisno={{ $c->kode_layanan_header }}" width="1350px" height="650px"></iframe>
+                    <iframe src="//192.168.2.77/smartlab_waled/his/his_report?hisno={{ $c->kode_layanan_header }}" width="1350px" height="650px"></iframe>
+
+                </div>
+            </div>
+            @endforeach
+            @endif
+        </div>
+
+    </div>
+    <!-- hasilradiologi -->
+    <div id="hasilradioo" class="modall">
+
+        <!-- Modal content -->
+        <div class="modal-content" style="margin-bottom: 30px">
+
+            <span class="closee float-right">&times;</span>
+            @if ($cekr == null)
+            <h4>Tidak ada Hasil Radiologi</h4>
+            @else
+            @foreach ($cekr as $c)
+            <div class="card card-primary card-outline mb-4">
+                <div class="card-header">
+                    <div class="card-title">Hasil Expertisi pasien {{$c->ACCESSIONNUMBER}} <a href="{{ $c->URL }}" target="_blank" class="badge badge-info">
+                            LIHAT GAMBAR
+                        </a></div>
+                </div>
+                <form>
+                    <div class="card-body">
+
+                        <div class="mb-3">
+                            <label for="exampleInputEmail1" class="form-label">Pemeriksaan</label>
+                            <input type="text" value="{{$c->PROCEDURENAME}}" class="form-control" name="" id="" />
+
+                        </div>
+                        <div class="mb-3">
+
+                            <textarea class="form-control" id="" name="" rows="10">Dokter  : {{$c->APPROVER}}  &#13;&#10; &#13;&#10;Hasil :  &#13;&#10;{{$c->REPORT}} </textarea>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                    </div>
+                </form>
+            </div>
+            @endforeach
+            @endif
+
+        </div>
+
+    </div>
+    <!-- hasillapa -->
+    <div id="hasillabpa" class="modalll">
+
+        <!-- Modal content -->
+        <div class="modal-content" style="margin-bottom: 30px">
+
+            <span class="closeee float-right">&times;</span>
+            @if ($cekpa == null)
+            <h4>Tidak ada Hasil Lab PA </h4>
+            @else
+            @foreach ($cekpa as $pa => $p)
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Hasil Expertise Patologi Anatomi
+                        {{ $p->tgl_baca }}
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="note-editable card-block" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" autocorrect="true">
+                        <h1><u>{{ $p->nama_px }}
+                            </u></h1>
+                        <h4>{{ $p->kode_header }}</h4>
+                        <p>{{ $p->hasil }}</p>
+                        <ul>
+                            <li>{{ $p->tipe }}</li>
+                            <li>{{ $p->diagnostik_klinik }}</li>
+                            <li>{{ $p->diagnostik_pasca_bedah }}</li>
+                        </ul>
+                        <p>Dokter Baca</p>
+                        <p>{{ $p->nama_dokter }}</p>
+                    </div>
+                </div>
+
+
+
+            </div>
+            @endforeach
+
+            @endif
+
+        </div>
+
+    </div>
+</div>
 
 <div class="card-body">
     <div class="formtriasebidan">
@@ -7836,8 +8092,6 @@
 </div>
 @endif
 <script>
- 
-
     // function batalgambar1() {
     //     ambilgambar1()
     // }
@@ -9111,6 +9365,86 @@
 
             }
         });
+    }
+
+     //hasil lab
+    // Get the modal
+    var modal = document.getElementById("hasillab");
+
+    // Get the button that opens the modal
+    var btn = document.getElementById("hasillabo");
+
+    // Get the <span> element that closes the modal
+    var span = document.getElementsByClassName("close")[0];
+
+    // When the user clicks the button, open the modal
+    btn.onclick = function() {
+        modal.style.display = "block";
+    }
+
+    // When the user clicks on <span> (x), close the modal
+    span.onclick = function() {
+        modal.style.display = "none";
+    }
+
+    // When the user clicks anywhere outside of the modal, close it
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    //hasil radiologi
+    // Get the modal
+    var modall = document.getElementById("hasilradioo");
+
+    // Get the button that opens the modal
+    var btn = document.getElementById("hasilradio");
+
+    // Get the <span> element that closes the modal
+    var span = document.getElementsByClassName("closee")[0];
+
+    // When the user clicks the button, open the modal
+    btn.onclick = function() {
+        modall.style.display = "block";
+    }
+
+    // When the user clicks on <span> (x), close the modal
+    span.onclick = function() {
+        modall.style.display = "none";
+    }
+
+    // When the user clicks anywhere outside of the modal, close it
+    window.onclick = function(event) {
+        if (event.target == modall) {
+            modall.style.display = "none";
+        }
+    }
+    //hasil lab pa
+    // Get the modal
+    var modalll = document.getElementById("hasillabpa");
+
+    // Get the button that opens the modal
+    var btn = document.getElementById("hasilpa");
+
+    // Get the <span> element that closes the modal
+    var span = document.getElementsByClassName("closeee")[0];
+
+    // When the user clicks the button, open the modal
+    btn.onclick = function() {
+        modalll.style.display = "block";
+    }
+
+    // When the user clicks on <span> (x), close the modal
+    span.onclick = function() {
+        modalll.style.display = "none";
+    }
+
+    // When the user clicks anywhere outside of the modal, close it
+    window.onclick = function(event) {
+        if (event.target == modalll) {
+            modalll.style.display = "none";
+        }
     }
     //cppt perawat
     // Get the modal

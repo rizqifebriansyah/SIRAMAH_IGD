@@ -2341,6 +2341,8 @@
 
                                             <select class="form-control select2" name="tinjutt" id="tinjutt">
                                                 <option value=""> -- Select One --</option>
+                                                <option value="PULANG">PULANG</option>
+
 
                                                 @foreach ($ruang as $i => $p)
                                                 <option value="{{ $p->nama_unit }}">{{ $p->nama_unit }}
@@ -14042,6 +14044,8 @@
 
                                     <select class="form-control select2" name="tinjutt" id="tinjutt">
                                         <option value="{{$assesdok[0]->keputusan_ruang}}"> {{$assesdok[0]->keputusan_ruang}}</option>
+                                                <option value="PULANG">PULANG</option>
+
 
                                         @foreach ($ruang as $i => $p)
                                         <option value="{{ $p->nama_unit }}">{{ $p->nama_unit }}
@@ -14539,7 +14543,7 @@
 
 
     <div class="col-md-12">
-       <!-- @if(
+       @if(
     $nama != $assesdok[0]->nama_paramedis &&
     $nama != $assesdok[0]->nama_paramedis2
 )
@@ -14551,8 +14555,11 @@
      <input class="form-control" type="datetime-local" value="" name="tgl_ho" id="tgl_ho">
     </div>
 
-@else -->
-    <div type="button" class="btn btn-success updateasses" style="margin-top: 20px;">
+@else
+ 
+ 
+@endif
+  <div type="button" class="btn btn-success updateasses" style="margin-top: 20px;">
         UPDATE
     </div>
 
@@ -14563,8 +14570,6 @@
     <div type="button" class="btn btn-info ml-2 sinkrontte" style="margin-top: 20px;">
         Sinkronisasi TTE
     </div>
-<!-- @endif -->
-
 
     </div>
 
@@ -14788,6 +14793,8 @@
         var kp = $('#kp').val()
         var kelas = $('#kelas').val()
         var kj = $('#kj').val()
+        var norm = $('#norm').val()
+
 
 
 
@@ -14799,6 +14806,8 @@
                 kp: $('#kp').val(),
                 kelas: $('#kelas').val(),
                 kj: $('#kj').val(),
+                norm: $('#norm').val(),
+
 
 
             },
@@ -14821,6 +14830,8 @@
         var kp = $('#kp').val()
         var kelas = $('#kelas').val()
         var kj = $('#kj').val()
+        var norm = $('#norm').val()
+
 
         $.ajax({
             type: "post",
@@ -14830,6 +14841,8 @@
                 kp: $('#kp').val(),
                 kelas: $('#kelas').val(),
                 kj: $('#kj').val(),
+                norm: $('#norm').val(),
+
 
             },
             url: '<?= route('formbayikigkdok') ?>',

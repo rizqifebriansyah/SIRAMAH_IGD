@@ -761,6 +761,8 @@ class PerawatController extends Controller
         ON b.kode_kunjungan = a.kode_kunjungan
         WHERE b.kode_unit = ? AND  a.no_rm = ? ', ['3002', $norm]);
         $cekr = DB::select('select *,date(tgl_baca) as tanggalnya,fc_acc_number_ris(id_detail) as acc_number from ts_hasil_expertisi where no_rm = ?', [$norm]);
+        $cekr = DB::connection('mysql3')->select('SELECT a.URL, a.ACCESSIONNUMBER, a.PROCEDURENAME,a.APPROVER, a.REPORT  from order_table a WHERE a.PID = ? AND a.STATUS IN ("CM", "AP", "FN") ORDER BY a.ADMITDATE DESC;', [$norm]);
+
         $cekpa = DB::select('SELECT
         kode_header
         , id_header
@@ -1273,6 +1275,27 @@ class PerawatController extends Controller
     DATE_FORMAT(a.tgl_input, "%Y-%m-%d") AS tgl_plan  FROM erm_tindakan_keperawatan a WHERE a.no_rm = ? AND a.kode_kunjungan = ? AND a.status = 1 ORDER BY waktu_tindakan ASC;', [$norm, $kj]);
         $trp = DB::select('SELECT anamnesa_triase, diagnosa_triase, rekomendasi FROM erm_cppt_kebidanan_lanjutan WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
         $trb = DB::select('SELECT anamnesa_triase, diagnosa_triase FROM erm_cppt_kebidanan_bayi WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+        $cek1 = DB::select('SELECT a.no_rm, b.kode_layanan_header FROM ts_kunjungan a INNER JOIN ts_layanan_header b
+        ON b.kode_kunjungan = a.kode_kunjungan
+        WHERE b.kode_unit = ? AND  a.no_rm = ? ', ['3002', $norm]);
+        // $cekr = DB::select('select *,date(tgl_baca) as tanggalnya,fc_acc_number_ris(id_detail) as acc_number from ts_hasil_expertisi where no_rm = ?', [$norm]);
+        $cekr = DB::connection('mysql3')->select('SELECT a.URL, a.ACCESSIONNUMBER, a.PROCEDURENAME,a.APPROVER, a.REPORT  from order_table a WHERE a.PID = ? AND a.STATUS IN ("CM", "AP", "FN") ORDER BY a.ADMITDATE DESC;', [$norm]);
+        // dd($cekr);
+        $cekpa = DB::select('SELECT
+        kode_header
+        , id_header
+        , id_detail
+        , unit_asal
+        , no_rm
+        , kode_kunjungan
+        , fc_nama_px(no_rm) AS nama_px
+        , hasil
+        , fc_NAMA_PARAMEDIS1(kode_dokter) AS nama_dokter
+        , tipe
+        , diagnostik_klinik
+        , diagnostik_pasca_bedah
+        , tgl_baca
+         FROM ts_hasil_expertisi_pa WHERE no_rm = ?', [$norm]);
 
         return view(
             'perawat.formermperawat',
@@ -1283,6 +1306,10 @@ class PerawatController extends Controller
                 'unit' => $unit,
                 'trp' => $trp,
                 'trb' => $trb,
+                'cek1' => $cek1,
+                'cekr' => $cekr,
+                'cekpa' => $cekpa,
+
 
                 'assesdok' => $assesdok,
                 'assesper' => $assesper,
@@ -1591,7 +1618,9 @@ class PerawatController extends Controller
         $cek1 = DB::select('SELECT a.no_rm, b.kode_layanan_header FROM ts_kunjungan a INNER JOIN ts_layanan_header b
       ON b.kode_kunjungan = a.kode_kunjungan
       WHERE b.kode_unit = ? AND  a.no_rm = ? ', ['3002', $norm]);
-        $cekr = DB::select('select *,date(tgl_baca) as tanggalnya,fc_acc_number_ris(id_detail) as acc_number from ts_hasil_expertisi where no_rm = ?', [$norm]);
+        // $cekr = DB::select('select *,date(tgl_baca) as tanggalnya,fc_acc_number_ris(id_detail) as acc_number from ts_hasil_expertisi where no_rm = ?', [$norm]);
+        $cekr = DB::connection('mysql3')->select('SELECT a.URL, a.ACCESSIONNUMBER, a.PROCEDURENAME,a.APPROVER, a.REPORT  from order_table a WHERE a.PID = ? AND a.STATUS IN ("CM", "AP", "FN") ORDER BY a.ADMITDATE DESC;', [$norm]);
+
         $cekpa = DB::select('SELECT
         kode_header
         , id_header

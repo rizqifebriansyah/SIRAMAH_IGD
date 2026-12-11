@@ -158,6 +158,7 @@ Route::group(['middleware' => ['hak_akses:5', 'auth']], function () {
     Route::post('assemenbunuhdiri', [DokterController::class, 'assemenbunuhdiri'])->name('assemenbunuhdiri');
 
     Route::post('icare', [DokterController::class, 'icare'])->name('icare');
+    Route::post('srid', [DokterController::class, 'srid'])->name('srid');
 
 
     Route::post('triasedewasa', [DokterController::class, 'triasedewasa'])->name('triasedewasa');
@@ -183,6 +184,7 @@ Route::group(['middleware' => ['hak_akses:5', 'auth']], function () {
     Route::post('simpanpemeriksaantriase', [DokterController::class, 'simpanpemeriksaantriase'])->name('simpanpemeriksaantriase');
     Route::post('simpanpemeriksaantriaseanak', [DokterController::class, 'simpanpemeriksaantriaseanak'])->name('simpanpemeriksaantriaseanak');
 
+    Route::post('simpansrid', [DokterController::class, 'simpansrid'])->name('simpansrid');
 
     Route::post('simpanassesbunuhdiri', [DokterController::class, 'simpanassesbunuhdiri'])->name('simpanassesbunuhdiri');
 

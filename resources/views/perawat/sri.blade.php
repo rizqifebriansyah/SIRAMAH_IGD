@@ -103,7 +103,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td class="text-bold font-italic">DPJP</td>
+                                <td class="text-bold font-italic">Dokter</td>
                                 <td colspan="3">
 
                                     <textarea class="form-control" id="dpjp" name="dpjp" placeholder="Ketik dpjp   pasien ...">{{ $data[0]->nama_dokter }}</textarea>

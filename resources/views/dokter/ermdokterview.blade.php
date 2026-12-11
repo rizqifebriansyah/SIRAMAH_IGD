@@ -249,6 +249,11 @@
                                 </a>
                             </li>
                             <li class="nav-item" id="pemeriksaan">
+                                <a href="#" class="nav-link srid">
+                                    <i class="fas fa-book mr-2"></i>Surat Rujukan Intern
+                                </a>
+                            </li>
+                            <li class="nav-item" id="pemeriksaan">
                                 <a href="#" class="nav-link assemenbunuhdiri">
                                     <i class="fas fa-male mr-2"></i>Assesmen Khusus Resiko Bunuh Diri
                                 </a>
@@ -746,26 +751,26 @@
                                                     @endif
                                                 </td>
                                             </tr>
-                                              <tr>
-                        <td>
-                            <p style="font-weight: bolder;">Nama Dokter</p>
+                                            <tr>
+                                                <td>
+                                                    <p style="font-weight: bolder;">Nama Dokter</p>
 
-                        </td>
-                        <td >
-                            <p style="font-weight: bolder;">{{ $k->nama_dokter }}
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <p style="font-weight: bolder;">Tanggal Periksa</p>
+                                                </td>
+                                                <td>
+                                                    <p style="font-weight: bolder;">{{ $k->nama_dokter }}
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <p style="font-weight: bolder;">Tanggal Periksa</p>
 
-                        </td>
-                        <td >
-                            <p style="font-weight: bolder;">{{ $k->tgl_pemeriksaan }}
-                            </p>
-                        </td>
-                    </tr>
+                                                </td>
+                                                <td>
+                                                    <p style="font-weight: bolder;">{{ $k->tgl_pemeriksaan }}
+                                                    </p>
+                                                </td>
+                                            </tr>
 
 
 
@@ -773,7 +778,7 @@
                                         </tbody>
 
                                     </table>
-                                    
+
                                 </div>
                             </div><!-- /.box-body -->
                         </div><!-- /.box -->
@@ -892,6 +897,33 @@
                 kelas
             },
             url: '<?= route('formermdokter') ?>',
+            error: function(data) {
+                spinner.hide();
+                alert('oke!!')
+            },
+            success: function(response) {
+                spinner.hide();
+                $('.formermdokter').html(response);
+
+            }
+        });
+    });
+    $(".srid").click(function() {
+        spinner = $('#loader2');
+        spinner.show();
+        kj = $('#kj').val()
+        norm = $('#norm').val()
+
+
+        $.ajax({
+            type: "post",
+            data: {
+                _token: "{{ csrf_token() }}",
+                norm,
+                kj
+
+            },
+            url: '<?= route('srid') ?>',
             error: function(data) {
                 spinner.hide();
                 alert('oke!!')
