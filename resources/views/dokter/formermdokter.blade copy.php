@@ -28,7 +28,7 @@
 
     <div class="card">
         <div class="card-header text-bold bg-warning" style="text-align: center;">
-            <div class="row">
+            <!-- <div class="row">
                 <div class="col-md-4"><a class=" btn btn-info btn-block " id="hasillabo">
                         <i class="bi bi-journal-text"></i>
                         Hasil laboratorium
@@ -41,12 +41,11 @@
                         <i class="bi bi-journal-text"></i>
                         Hasil Patologi Anatomi
                     </a></div>
-            </div>
+            </div> -->
         </div>
 
         <!-- cppt perawat -->
         <div id="cpptperawat" class="modallp">
-
             <!-- Modal content -->
             <div class="modal-content" style="margin-bottom: 30px">
 
@@ -1085,7 +1084,6 @@
                 @endif
 
             </div>
-
         </div>
         <!-- hasillab -->
         <div id="hasillab" class="modal">

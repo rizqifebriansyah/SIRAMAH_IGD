@@ -14,6 +14,7 @@ use App\Http\Controllers\LabController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\RadiologiController;
 use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\PdfController;
 use App\Http\Controllers\VKController;
 
 use Illuminate\Support\Facades\Route;
@@ -31,7 +32,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [LoginController::class, 'index'])->name('login.page');
-Route::post('login', [LoginController::class, 'authenticate'])->middleware('guest')->name('login');
+// Route::post('login', [LoginController::class, 'authenticate'])->middleware('guest')->name('login');
+Route::post('login', [LoginController::class, 'authenticate'])->name('login');
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 // Route::get('/check-session', function () {
 //     return response()->json([
@@ -52,26 +54,17 @@ Route::post('/ambilantrianumum', [AntrianController::class, 'ambilantrianumum'])
 
 //route monitoring
 Route::group(['middleware' => ['hak_akses:18', 'auth']], function () {
-
-
     Route::get('monitoring', [MonitoringController::class, 'monitoring'])->name('monitoring');
     Route::get('monitoringigdk', [MonitoringController::class, 'monitoringigdk'])->name('monitoringigdk');
-
-
     Route::post('ermpreview', [MonitoringController::class, 'ermpreview'])->name('ermpreview');
-    Route::post('ermpreviewigdk', [MonitoringController::class, 'ermpreviewigdk'])->name('ermpreviewigdk');
-
-    //cari
+    Route::post('ermpreviewigdk', [MonitoringController::class, 'ermpreviewigdk'])->name('ermpreviewigdk');    //cari
     Route::post('carimonitoringpasien', [MonitoringController::class, 'carimonitoringpasien'])->name('carimonitoringpasien');
     Route::post('carimonitoringpasienigdk', [MonitoringController::class, 'carimonitoringpasienigdk'])->name('carimonitoringpasienigdk');
-
 });
 
 
 //route VK
 Route::group(['middleware' => ['hak_akses:19', 'auth']], function () {
-
-
     Route::get('vk', [VKController::class, 'vk'])->name('vk');
     Route::post('ermvk', [VKController::class, 'ermvk'])->name('ermvk');
     Route::post('riwayatcpptlain', [VKController::class, 'riwayatcpptlain'])->name('riwayatcpptlain');
@@ -80,22 +73,13 @@ Route::group(['middleware' => ['hak_akses:19', 'auth']], function () {
     Route::post('pemantauanviewvk', [VKController::class, 'pemantauanviewvk'])->name('pemantauanviewvk');
     Route::post('transferpasienvk', [VKController::class, 'transferpasienvk'])->name('transferpasienvk');
     Route::post('catatantficuvk', [VKController::class, 'catatantficuvk'])->name('catatantficuvk');
-
     Route::post('uploadvk', [VKController::class, 'uploadvk'])->name('uploadvk');
-
-
-
-
     Route::post('caripasienvk', [VKController::class, 'caripasienvk'])->name('caripasienvk');
     Route::post('cariassesmenpasienvk', [VKController::class, 'cariassesmenpasienvk'])->name('cariassesmenpasienvk');
-
     Route::post('simpanctttransfervk', [VKController::class, 'simpanctttransfervk'])->name('simpanctttransfervk');
-
     Route::post('updatectttransfervk', [VKController::class, 'updatectttransfervk'])->name('updatectttransfervk');
-
     Route::post('simpanassesvk', [VKController::class, 'simpanassesvk'])->name('simpanassesvk');
     Route::post('simpanpemantauanvk', [VKController::class, 'simpanpemantauanvk'])->name('simpanpemantauanvk');
-
     Route::post('/simpanhasilekgvk', [VKController::class, 'simpanhasilekgvk'])->name('simpanhasilekgvk');
     Route::post('/simpanhasilsppvk', [VKController::class, 'simpanhasilsppvk'])->name('simpanhasilsppvk');
     Route::post('/simpanhasiltdknvk', [VKController::class, 'simpanhasiltdknvk'])->name('simpanhasiltdknvk');
@@ -109,30 +93,18 @@ Route::group(['middleware' => ['hak_akses:19', 'auth']], function () {
     Route::post('/simpanhasilsklvk', [VKController::class, 'simpanhasilsklvk'])->name('simpanhasilsklvk');
     Route::post('/simpanhasiltransfusivk', [VKController::class, 'simpanhasiltransfusivk'])->name('simpanhasiltransfusivk');
     Route::post('/simpanhasilpathwayvk', [VKController::class, 'simpanhasilpathwayvk'])->name('simpanhasilpathwayvk');
-
-
     Route::post('returttvvk', [VKController::class, 'returttvvk'])->name('returttvvk');
-
     Route::post('updateassesvk', [VKController::class, 'updateassesvk'])->name('updateassesvk');
-
     Route::post('validasiassesvk', [VKController::class, 'validasiassesvk'])->name('validasiassesvk');
 });
 //route farmasi
 Route::group(['middleware' => ['hak_akses:6', 'auth']], function () {
-
     //Route farmasi
     Route::get('farmasi', [FarmasiController::class, 'index'])->name('farmasi');
     Route::get('kpoo', [FarmasiController::class, 'kpoo'])->name('kpoo');
     Route::post('isiobat', [FarmasiController::class, 'isiobat'])->name('isiobat');
-    Route::post('riwayatrekon', [FarmasiController::class, 'riwayatrekon'])->name('riwayatrekon');
-
-
-
-    //cari
-    Route::post('caripasienrekon', [FarmasiController::class, 'caripasienrekon'])->name('caripasienrekon');
-
-
-    //simpan pasien
+    Route::post('riwayatrekon', [FarmasiController::class, 'riwayatrekon'])->name('riwayatrekon');    //cari
+    Route::post('caripasienrekon', [FarmasiController::class, 'caripasienrekon'])->name('caripasienrekon');    //simpan pasien
     Route::post('simpanrekon', [FarmasiController::class, 'simpanrekon'])->name('simpanrekon');
 });
 
@@ -199,7 +171,7 @@ Route::group(['middleware' => ['hak_akses:5', 'auth']], function () {
     Route::post('editordertdp', [DokterController::class, 'editordertdp'])->name('editordertdp');
     Route::post('editordertigap', [DokterController::class, 'editordertigap'])->name('editordertigap');
     Route::post('editordertigak', [DokterController::class, 'editordertigak'])->name('editordertigak');
-    
+
 
 
 
@@ -231,12 +203,6 @@ Route::group(['middleware' => ['hak_akses:5', 'auth']], function () {
     Route::post('sinkrontte', [DokterController::class, 'sinkrontte'])->name('sinkrontte');
     Route::post('sinkronttekebidanan', [DokterController::class, 'sinkronttekebidanan'])->name('sinkronttekebidanan');
     Route::post('sinkronttekebidananbay', [DokterController::class, 'sinkronttekebidananbay'])->name('sinkronttekebidananbay');
-
-
-
-
-    
-
 });
 //Akhir route dokter
 
@@ -277,8 +243,6 @@ Route::get('cetakpemantauanigd/{kj}/{norm}', [DokterController::class, 'cetakpem
 Route::get('resumeigd/{kj}/{norm}', [MonitoringController::class, 'resumeigd']);
 // perawat igd
 Route::group(['middleware' => ['hak_akses:4', 'auth']], function () {
-
-
     Route::get('perawat', [PerawatController::class, 'index'])->name('perawat');
     Route::get('assesperawat', [PerawatController::class, 'assesperawat'])->name('assesperawat');
     Route::get('billingigk', [PerawatController::class, 'billingigk'])->name('billingigk');
@@ -290,7 +254,7 @@ Route::group(['middleware' => ['hak_akses:4', 'auth']], function () {
     Route::post('pemantauan', [PerawatController::class, 'pemantauan'])->name('pemantauan');
     Route::post('orderlabkebidanan', [PerawatController::class, 'orderlabkebidanan'])->name('orderlabkebidanan');
 
-    
+
     Route::post('transferpasien', [PerawatController::class, 'transferpasien'])->name('transferpasien');
 
     Route::post('riwayatcpptperawat', [PerawatController::class, 'riwayatcpptperawat'])->name('riwayatcpptperawat');
@@ -327,7 +291,7 @@ Route::group(['middleware' => ['hak_akses:4', 'auth']], function () {
     Route::post('simpanassemenperawat', [PerawatController::class, 'simpanassemenperawat'])->name('simpanassemenperawat');
     Route::post('simpanpemantauan', [PerawatController::class, 'simpanpemantauan'])->name('simpanpemantauan');
     Route::post('editpemantauan', [PerawatController::class, 'editpemantauan'])->name('editpemantauan');
-      
+
     Route::post('orderlabigk', [PerawatController::class, 'orderlabigk'])->name('orderlabigk');
 
 
@@ -364,37 +328,27 @@ Route::group(['middleware' => ['hak_akses:4', 'auth']], function () {
 
     Route::post('returobatplg', [PerawatController::class, 'returobatplg'])->name('returobatplg');
 
-    
+
     Route::post('returorderlaboratoriumbidan', [PerawatController::class, 'returorderlaboratoriumbidan'])->name('returorderlaboratoriumbidan');
 
-    
+
     Route::post('ttettv', [PerawatController::class, 'ttettv'])->name('ttettv');
     Route::post('ttecttntf', [PerawatController::class, 'ttecttntf'])->name('ttecttntf');
 
-    
+
 
 
     Route::post('singkronisasitteperawat', [PerawatController::class, 'singkronisasitteperawat'])->name('singkronisasitteperawat');
     Route::post('singkronisasittetf', [PerawatController::class, 'singkronisasittetf'])->name('singkronisasittetf');
 
-    
+
 
     Route::post('singkronisasittekebidanan', [PerawatController::class, 'singkronisasittekebidanan'])->name('singkronisasittekebidanan');
     Route::post('singkronisasittekebidananbayi', [PerawatController::class, 'singkronisasittekebidananbayi'])->name('singkronisasittekebidananbayi');
-
-
-    
 });
-
-
-
-
-
-
 // expertisi view ruangan
 Route::get('/expertisi_view', [RadiologiController::class, 'expertisi_view'])->name('expertisi_view');
 Route::post('/expertisiviewbaru', [RadiologiController::class, 'expertisiviewbaru'])->name('expertisiviewbaru');
-
 Route::get('cetakexp/{acc}', [RadiologiController::class, 'cetakexpertise2']);
 Route::post('cetakexpertise', [RadiologiController::class, 'cetakexpertise'])->name('cetakexpertise');
 Route::post('carigambarbridging', [RadiologiController::class, 'carigambarbridging'])->name('carigambarbridging');
@@ -403,16 +357,8 @@ Route::get('/expertisi_view1', [RadiologiController::class, 'expertisi_view1'])-
 Route::get('cetakexpp/{acc}', [RadiologiController::class, 'cetakexpertise1']);
 Route::post('cetakexpertisee', [RadiologiController::class, 'cetakexpertisee'])->name('cetakexpertisee');
 Route::post('carigambarbridgingg', [RadiologiController::class, 'carigambarbridgingg'])->name('carigambarbridgingg');
-Route::post('simpanserahterima', [RadiologiController::class, 'simpanserahterima'])->name('simpanserahterima');
-
-
-
-
-
-    //simpan serah terima radiologi 
-    Route::post('serahterimaradiologi', [RadiologiController::class, 'serahterimaradiologi'])->name('serahterimaradiologi');
-
-
+Route::post('simpanserahterima', [RadiologiController::class, 'simpanserahterima'])->name('simpanserahterima'); //simpan serah terima radiologi 
+Route::post('serahterimaradiologi', [RadiologiController::class, 'serahterimaradiologi'])->name('serahterimaradiologi');
 //petugas radiologi
 Route::group(['middleware' => ['hak_akses:3', 'auth']], function () {
 
@@ -440,7 +386,7 @@ Route::group(['middleware' => ['hak_akses:3', 'auth']], function () {
     //simpan order
     Route::post('/simpanorderradiologi', [RadiologiController::class, 'simpanorderradiologi'])->name('simpanorderradiologi');
     Route::post('simpankritisradiologi', [RadiologiController::class, 'simpankritisradiologi'])->name('simpankritisradiologi');
-    
+
     Route::post('/updateradiologi', [RadiologiController::class, 'updateradiologi'])->name('updateradiologi');
 
     //retur order
@@ -489,7 +435,7 @@ Route::group(['middleware' => ['hak_akses:16', 'auth']], function () {
     Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
     Route::get('/bukukas', [KeuanganController::class, 'bukukas'])->name('bukukas');
     Route::get('/rab', [KeuanganController::class, 'rab'])->name('rab');
-    });
+});
 Route::post('/ambilhasilradiologi', [ReportingController::class, 'ambilhasilradiologi'])->name('ambilhasilradiologi');
 Route::post('/ambilhasillaborat', [ReportingController::class, 'ambilhasillaborat'])->name('ambilhasillaborat');
 Route::post('/lihathasilpenunjang_lab', [ReportingController::class, 'lihathasilpenunjang_lab'])->name('lihathasilpenunjang_lab');
@@ -547,3 +493,9 @@ Route::group(['middleware' => ['hak_akses:17', 'auth']], function () {
     //hitung
 
 });
+Route::get('cetakaskepigd/{id}/{kode}', [PdfController::class, 'cetakaskepigd'])->name('cetakaskepigd'); //formpasien_bpjs
+Route::get('cetakasdokigd/{id}/{kode}', [PdfController::class, 'cetakassesmendokterigd'])->name('cetakasdokigd'); //formpasien_bpjs
+Route::get('cetak_pemantauan_igd/{id}/{kode}', [PdfController::class, 'cetakttvigd'])->name('cetak_pemantauan_igd'); //formpasien_bpjs
+Route::get('cetakcatatantransfer2/{id}/{kode}', [PdfController::class, 'cetakcatatantransfer'])->name('cetakcatatantransfer'); //formpasien_bpjs
+Route::get('/expertisi/cetak/{id}', [PdfController::class, 'cetakexpa'])->name('expertisi.cetak');
+Route::post('riwayatcppt', [DokterController::class, 'riwayatcppt'])->name('riwayatcppt');

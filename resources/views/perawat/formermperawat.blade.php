@@ -1,32 +1,20 @@
 <!-- form perawat igd umum  -->
 @if ($unit == '1002')
     <div class="card-header">
-        {{-- <h3 class="card-title"> --}}
         ASSESMENT KEPERAWATAN INSTALASI GAWAT DARURAT (IGD)
-        {{-- </h3> --}}
-        {{-- <div class="row">
-        <div class="col-md-4"><a class=" btn btn-warning btn-block " id="cpptdokterr">
-                <i class="bi bi-journal-text"></i>
-                CPPT DOKTER
-            </a></div>
-        <div class="col-md-5"><a class=" btn btn-danger btn-block " id="riwayattigd">
-                <i class="bi bi-journal-text"></i>
-                RIWAYAT ASSESMEN PERAWAT
-            </a></div>
-    </div> --}}
     </div>
     <div class="card-body">
         <div class="btn-group mb-3" role="group" aria-label="Basic example">
-            <button type="button" class="btn btn-warning"><i class="bi bi-printer-fill"></i> Asesmen Dokter</button>
+            <button type="button" class="btn btn-warning" onclick="cetakassdok()"><i class="bi bi-printer-fill"></i> Asesmen Dokter</button>
             <button type="button" class="btn btn-warning" onclick="cetakasskep()"><i class="bi bi-printer-fill"></i>
                 Asesmen Keperawatan</button>
-            <button type="button" class="btn btn-warning"><i class="bi bi-printer-fill"></i> Tanda Tanda Vital</button>
-            <button type="button" class="btn btn-warning"><i class="bi bi-printer-fill"></i> Catatan Transfer</button>
-            <button type="button" class="btn btn-warning"><i class="bi bi-printer-fill"></i> Rencana Pemulangan
+            <button type="button" class="btn btn-warning" onclick="cetak_pemantauan_igd()"><i class="bi bi-printer-fill"></i> Tanda Tanda Vital</button>
+            <button type="button" class="btn btn-warning" onclick="cetakcatatantransfer()"><i class="bi bi-printer-fill"></i> Catatan Transfer</button>
+            <button type="button" class="btn btn-warning" onclick="cetakrencanapulang()"><i class="bi bi-printer-fill"></i> Rencana Pemulangan
                 Pasien</button>
-            <button type="button" class="btn btn-warning"><i class="bi bi-printer-fill"></i> Surat Rujuk
+            <button disabled type="button" class="btn btn-warning"><i class="bi bi-printer-fill"></i> Surat Rujuk
                 Internal</button>
-            <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#exampleModal"><i
+            <button disabled type="button" class="btn btn-warning" data-toggle="modal" data-target="#exampleModal"><i
                     class="bi bi-printer-fill"></i> Riwayat Upload Dokumen</button>
             <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#modalradiologi"
                 onclick="ambilhasilradiologi()"><i class="bi bi-printer-fill"></i> Riwayat Radiologi</button>
@@ -13186,7 +13174,31 @@
     function cetakasskep() {
         norm = $('#norm').val()
         kode_kunjungan = $('#kode_kunjungan').val()
-        const url = 'https://localhost/simrs/cetakaskepigd/'+ kode_kunjungan +'/'+norm;
+        const url = 'https://localhost/SIRAMAH_IGD/cetakaskepigd/'+ kode_kunjungan +'/'+norm;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    function cetakassdok() {
+        norm = $('#norm').val()
+        kode_kunjungan = $('#kode_kunjungan').val()
+        const url = 'https://localhost/SIRAMAH_IGD/cetakasdokigd/'+ kode_kunjungan +'/'+norm;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    function cetak_pemantauan_igd() {
+        norm = $('#norm').val()
+        kode_kunjungan = $('#kode_kunjungan').val()
+        const url = 'https://localhost/SIRAMAH_IGD/cetak_pemantauan_igd/'+ kode_kunjungan +'/'+norm;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    function cetakcatatantransfer() {
+        norm = $('#norm').val()
+        kode_kunjungan = $('#kode_kunjungan').val()
+        const url = 'https://localhost/SIRAMAH_IGD/cetakcatatantransfer2/'+ kode_kunjungan +'/'+norm;
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    function cetakrencanapulang() {
+        norm = $('#norm').val()
+        kode_kunjungan = $('#kode_kunjungan').val()
+        const url = 'https://localhost/SIRAMAH_IGD/cetakrencanapulang/'+ kode_kunjungan +'/'+norm;
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 </script>

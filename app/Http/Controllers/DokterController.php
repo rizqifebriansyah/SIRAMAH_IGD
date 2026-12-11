@@ -991,44 +991,22 @@ class DokterController extends Controller
     public function riwayatcppt(Request $request)
     {
         $norm = $request->norm;
-        $cek = DB::select('SELECT
-      fc_nama_unit1(kode_unit) AS nama_unit
-      ,a.*
-
-      FROM assesmen_dokters a
-      WHERE  id_pasien = ?', [$norm]);
-        $cek1 = DB::select('SELECT a.no_rm, b.kode_layanan_header FROM ts_kunjungan a INNER JOIN ts_layanan_header b
-        ON b.kode_kunjungan = a.kode_kunjungan
-        WHERE b.kode_unit = ? AND  a.no_rm = ? ', ['3002', $norm]);
-        // $cekr = DB::select('select *,date(tgl_baca) as tanggalnya,fc_acc_number_ris(id_detail) as acc_number from ts_hasil_expertisi where no_rm = ?', [$norm]);
-        // $cekr = DB::connection('mysql3')->select('SELECT a.URL from order_table a WHERE a.PID = ? AND a.STATUS IN ("CM", "AP", "FN")', [$norm]);
-        $cekr = DB::connection('mysql3')->select('SELECT a.URL, a.ACCESSIONNUMBER, a.PROCEDURENAME,a.APPROVER, a.REPORT  from order_table a WHERE a.PID = ? AND a.STATUS IN ("CM", "AP", "FN") ORDER BY a.ADMITDATE DESC;', [$norm]);
-        
-        $cekpa = DB::select('SELECT
-        kode_header
-        , id_header
-        , id_detail
-        , unit_asal
-        , no_rm
-        , kode_kunjungan
-        , fc_nama_px(no_rm) AS nama_px
-        , hasil
-        , fc_NAMA_PARAMEDIS1(kode_dokter) AS nama_dokter
-        , tipe
-        , diagnostik_klinik
-        , diagnostik_pasca_bedah
-        , tgl_baca
-         FROM ts_hasil_expertisi_pa WHERE no_rm = ?', [$norm]);
-
-
+        $datakunjungan = DB::table('ts_kunjungan')
+                        ->selectRaw(
+                            'fc_nama_unit1(kode_unit) AS nama_unit
+                            ,fc_nama_paramedis1(kode_paramedis) AS nama_dokter
+                            ,kode_kunjungan
+                            ,tgl_masuk
+                            ,kode_unit
+                            '
+                            )
+                        ->where('no_rm', $norm)
+                        ->orderBy('kode_kunjungan', 'desc')
+                        ->get();
         return view(
-            'dokter.riwayatpoli',
+            'ermdokter_V2.riwayat_kunjungan_pasien',
             [
-                'norm' => $norm,
-                'cek' => $cek,
-                'cekpa' => $cekpa,
-                'cek1' => $cek1,
-                'cekr' => $cekr,
+              'datakunjungan' => $datakunjungan
             ]
         );
     }
@@ -51482,44 +51460,9 @@ Aktivitas dikurangi / bertambah ' . $assesper[0]->berkurang_nyeri, 1);
         $html .= '</table>';
 
         $pdf::writeHTML($html, true, false, true, false, '');
-        // foreach ($hasilp as $k) {
-        //     $pdf::SetX(8);
-
-        //     $pdf::Cell(15, 10, $k->tgl_obs, 1, "", "C");
-
-        //     $pdf::Cell(10, 10, $k->jam_obs, 1, "", "C");
-        //     $pdf::Cell(15, 10, $k->td, 1, "", "C");
-        //     $pdf::Cell(18, 10, $k->nadi, 1, "", "C");
-        //     $pdf::Cell(18, 10, $k->rr, 1, "", "C");
-        //     $pdf::Cell(18, 10, $k->suhu, 1, "", "C");
-        //     $pdf::Cell(10, 10, $k->gcs, 1, "", "C");
-        //     $pdf::Cell(10, 10, $k->pupil, 1, "", "C");
-        //     $pdf::Cell(10, 10, $k->urine, 1, "", "C");
-        //     $pdf::Cell(25, 10, $k->nyeri, 1, "", "C");
-        //     $pdf::Cell(28, 10, $k->keterangan, 1, "", "C");
-
-        //     $pdf::Cell(21, 10, "", 1, "", "C");
-
-
-
-
-        //     $pdf::Ln();
-        // }
 
         $pdf::Output();
-
-        // $pdfTitle = 'C:/resume/test.pdf/';
-        // $pdf::Output('F', 'C:/resume/Resume_medis_igd_' . $norm . '_' . $kj . '.pdf');
-        // $pdf::Output('F', 'C:/resume/$norm_report.pdf');
-        // $filename = "/C:/resume/test.pdf/";
-        // $pdf::download($filename . '.pdf', 'D');
         exit;
-        // $pdf = PDF::loadview('dokter/cetakan', [
-        //     'title' => 'SiRAMAH DOKTER',
-        //     'unist' => $unit,
-        //     'assesdok' => $assesdok
-        // ]);
-        // return $pdf->stream();
     }
 
 

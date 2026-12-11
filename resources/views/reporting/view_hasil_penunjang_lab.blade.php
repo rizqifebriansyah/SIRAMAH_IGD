@@ -21,26 +21,5 @@
 </div>
 <input hidden type="text" value="{{ $rm }}" id="rm">
 <script>
-    function tampilkanhasillab() {
-        jlh = $('#jumlahdata2').val()
-        rm = $('#rm').val()
-        spinner = $('#loader')
-        spinner.show();
-        $.ajax({
-            type: 'post',
-            data: {
-                _token: "{{ csrf_token() }}",
-                jlh,rm
-            },
-            url: '<?= route('ambilhasillab_by_limit') ?>',
-            error: function(response){
-                spinner.hide()
-                alert('error')
-            },
-            success: function(response) {
-                $('.v_hasil_lab_2').html(response);
-                spinner.hide()
-            }
-        });
-    }
+ 
 </script>
