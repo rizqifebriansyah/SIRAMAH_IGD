@@ -193,8 +193,8 @@ class PdfController extends Controller
         
         $riwayatrekonobat = DB::select('SELECT * FROM rekonsiliasi_obat WHERE kode_kunjungan = ?', [$kj]);
         $tindakan         = DB::select('SELECT * FROM erm_tindakan_kedokteran WHERE no_rm = ? AND kode_kunjungan = ? and status = 1', [$norm, $kj]);
-        $assesper         = DB::select('SELECT * FROM erm_cppt_perawat WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
-        $assesdok         = DB::select('SELECT * FROM erm_cppt_dokter WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1', [$norm, $kj]);
+        $assesper         = DB::select('SELECT * FROM erm_cppt_perawat WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1 ORDER BY id DESC', [$norm, $kj]);
+        $assesdok         = DB::select('SELECT * FROM erm_cppt_dokter WHERE no_rm = ? AND kode_kunjungan = ? AND status = 1 ORDER BY id DESC', [$norm, $kj]);
 
         $riwayatpenyakit = !empty($assesdok[0]->riwayat_penyakit) ? $assesdok[0]->riwayat_penyakit : 'Tidak Ada';
 
